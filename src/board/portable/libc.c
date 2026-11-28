@@ -21,7 +21,7 @@
 static int board_putc(char c, FILE *);
 
 static FILE __stdio = FDEV_SETUP_STREAM(board_putc, nullptr, nullptr, _FDEV_SETUP_WRITE);
-FILE *const stderr = &__stdio;
+FILE *const stderr  = &__stdio;
 
 static int board_putc(char c, FILE *)
 {
@@ -30,6 +30,9 @@ static int board_putc(char c, FILE *)
 
 [[noreturn]] void _exit(int)
 {
-	for (;;)
-		;
+	asm volatile("cpsid i" ::: "memory");
+
+	for (;;) {
+		asm volatile("bkpt #0" ::: "memory");
+	}
 }
