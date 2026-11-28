@@ -25,7 +25,7 @@ ALWAYS_INLINE static void delay_cycles(uint32_t cycles)
 {
 	uint32_t n = cycles / 3;
 
-	if (!n)
+	if (unlikely(!n))
 		return;
 
 	__asm__ volatile(".syntax unified \n"

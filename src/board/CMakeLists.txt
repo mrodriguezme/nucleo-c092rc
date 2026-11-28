@@ -20,7 +20,9 @@ add_library(board INTERFACE)
 target_sources(
 	board INTERFACE
 	portable/mcu/gpio.h
+	portable/mcu/irq.h
 	portable/mcu/rcc.h
+	portable/mcu/util.h
 	portable/display.c
 	portable/display.h
 	portable/libc.c

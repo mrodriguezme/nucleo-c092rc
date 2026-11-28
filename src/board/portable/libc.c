@@ -17,6 +17,7 @@
 // SOFTWARE.
 
 #include <stdio.h>
+#include "mcu/irq.h"
 
 static int board_putc(char c, FILE *);
 
@@ -30,7 +31,7 @@ static int board_putc(char c, FILE *)
 
 [[noreturn]] void _exit(int)
 {
-	asm volatile("cpsid i" ::: "memory");
+	board_irq_lock();
 
 	for (;;)
 		asm volatile("bkpt #0" ::: "memory");
