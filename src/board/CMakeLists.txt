@@ -23,6 +23,7 @@ target_sources(
 	portable/mcu/rcc.h
 	portable/display.c
 	portable/display.h
+	portable/libc.c
 	portable/portable.c
 	portable/portable.h
 	portable/startup.c

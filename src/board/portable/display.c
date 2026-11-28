@@ -28,23 +28,23 @@ GPIO_PIN_DEFINE(DISPLAY_PIN_DB5, B, 0);
 GPIO_PIN_DEFINE(DISPLAY_PIN_DB6, C, 4);
 GPIO_PIN_DEFINE(DISPLAY_PIN_DB7, C, 5);
 
-#define pin_init_output(port, pin)                                                      \
-	do {                                                                            \
-		gpio_port_pin_mode_set((port), (pin), GPIO_MODER_MODE_OUTPUT);          \
-                                                                                        \
-		gpio_pin_output_type_set((port), (pin), GPIO_OTYPER_PUSH_PULL);         \
-		gpio_pin_output_speed_set((port), (pin), GPIO_OSPEEDR_VERY_HIGH_SPEED); \
-		gpio_pin_pupd_set((port), (pin), GPIO_PUPD_NO_PULL_UP_OR_PULL_DOWN);    \
-                                                                                        \
-		gpio_pin_set_low((port), (pin));                                        \
+#define pin_init_output(port, pin)                                                           \
+	do {                                                                                 \
+		gpio_port_pin_mode_set((port), (pin), GPIO_MODER_MODE_OUTPUT);               \
+                                                                                             \
+		gpio_port_pin_output_type_set((port), (pin), GPIO_OTYPER_PUSH_PULL);         \
+		gpio_port_pin_output_speed_set((port), (pin), GPIO_OSPEEDR_VERY_HIGH_SPEED); \
+		gpio_port_pin_pupd_set((port), (pin), GPIO_PUPD_NO_PULL_UP_OR_PULL_DOWN);    \
+                                                                                             \
+		gpio_port_pin_set_low((port), (pin));                                        \
 	} while (0)
 
-#define pin_level_set(port, pin, level)                   \
-	do {                                              \
-		if ((level))                              \
-			gpio_pin_set_high((port), (pin)); \
-		else                                      \
-			gpio_pin_set_low((port), (pin));  \
+#define pin_level_set(port, pin, level)                        \
+	do {                                                   \
+		if ((level))                                   \
+			gpio_port_pin_set_high((port), (pin)); \
+		else                                           \
+			gpio_port_pin_set_low((port), (pin));  \
 	} while (0)
 
 static void gpio_init()

@@ -18,93 +18,171 @@
 
 #pragma once
 
+#include <assert.h>
+
+#include "common/compiler_support.h"
 #include "common/mmio.h"
 #include "common/util.h"
+
+__attribute__((error("Pin not valid (must be between 0..15)"))) void pin_not_valid();
+__attribute__((error("Port not valid (must be GPIOA, GPIOB, GPIOC, or GPIOF)"))) void port_not_valid();
+
+// clang-format off
+
+__attribute__((error(
+	"Mode not valid (must be GPIO_MODER_MODE_INPUT, GPIO_MODER_MODE_OUTPUT, GPIO_MODER_MODE_ALTERNATE_FUNCTION, or "
+	"GPIO_MODER_MODE_ANALOG")))
+void mode_not_valid();
+
+__attribute__((error("Output type not valid (must be GPIO_OTYPER_PUSH_PULL or GPIO_OTYPER_OPEN_DRAIN)")))
+void ot_not_valid();
+
+__attribute__((error(
+	"Output speed not valid (must be GPIO_OSPEEDR_VERY_LOW_SPEED, GPIO_OSPEEDR_LOW_SPEED, GPIO_OSPEEDR_HIGH_SPEED, "
+	"or GPIO_OSPEEDR_VERY_HIGH_SPEED)")))
+void ospeed_not_valid();
+
+__attribute__((error(
+	"Pull-up/Pull-down setting not valid (must be GPIO_PUPD_NO_PULL_UP_OR_PULL_DOWN, GPIO_PUPD_PULL_UP, or "
+	"GPIO_PUPD_PULL_DOWN)")))
+void pupd_not_valid();
+
+// clang-format on
 
 // ----------------------------------------------------------------------------------------
 // GPIO MMIO addresses
 // ----------------------------------------------------------------------------------------
-#define GPIO_MODER(base)   ((base) + 0x00)
-#define GPIO_OTYPER(base)  ((base) + 0x04)
-#define GPIO_OSPEEDR(base) ((base) + 0x08)
-#define GPIO_PUPDR(base)   ((base) + 0x0C)
-#define GPIO_IDR(base)	   ((base) + 0x10)
-#define GPIO_ODR(base)	   ((base) + 0x14)
-#define GPIO_BSRR(base)	   ((base) + 0x18)
-#define GPIO_LCKR(base)	   ((base) + 0x1C)
-#define GPIO_AFRL(base)	   ((base) + 0x20)
-#define GPIO_AFRH(base)	   ((base) + 0x24)
-#define GPIO_BRR(base)	   ((base) + 0x28)
+#define GPIO_MODER(base)    ((base) + 0x00)
+#define GPIO_OTYPER(base)   ((base) + 0x04)
+#define GPIO_OSPEEDR(base)  ((base) + 0x08)
+#define GPIO_PUPDR(base)    ((base) + 0x0C)
+#define GPIO_IDR(base)	    ((base) + 0x10)
+#define GPIO_ODR(base)	    ((base) + 0x14)
+#define GPIO_BSRR(base)	    ((base) + 0x18)
+#define GPIO_LCKR(base)	    ((base) + 0x1C)
+#define GPIO_AFRL(base)	    ((base) + 0x20)
+#define GPIO_AFRH(base)	    ((base) + 0x24)
+#define GPIO_BRR(base)	    ((base) + 0x28)
 
 // ----------------------------------------------------------------------------------------
 // GPIO helper macros
 // ----------------------------------------------------------------------------------------
-#define static_assert_port_valid(port)                                                                  \
-	static_assert(((port) == GPIOA) || ((port) == GPIOB) || ((port) == GPIOC) || ((port) == GPIOF), \
-		      "Port not valid");
+#define port_is_valid(port) (((port) == GPIOA) || ((port) == GPIOB) || ((port) == GPIOC) || ((port) == GPIOF))
+#define pin_is_valid(pin)   ((pin) <= 15)
+#define mode_is_valid(mode)                                                         \
+	(((mode) == GPIO_MODER_MODE_INPUT) || ((mode) == GPIO_MODER_MODE_OUTPUT) || \
+	 ((mode) == GPIO_MODER_MODE_ALTERNATE_FUNCTION) || ((mode) == GPIO_MODER_MODE_ANALOG))
 
-#define static_assert_pin_valid(pin) static_assert((pin) <= 15, "Pin not valid (must be between 0..15)")
+#define ot_is_valid(ot) (((ot) == GPIO_OTYPER_PUSH_PULL) || ((ot) == GPIO_OTYPER_OPEN_DRAIN))
 
-#define gpio_port_pin_mode_set(port, pin, mode)                                                          \
-	do {                                                                                             \
-		static_assert_port_valid((port));                                                        \
-		static_assert_pin_valid((pin));                                                          \
-                                                                                                         \
-		static_assert(((mode) == GPIO_MODER_MODE_INPUT) || ((mode) == GPIO_MODER_MODE_OUTPUT) || \
-				      ((mode) == GPIO_MODER_MODE_ALTERNATE_FUNCTION) ||                  \
-				      ((mode) == GPIO_MODER_MODE_ANALOG),                                \
-			      "Port mode not valid");                                                    \
-                                                                                                         \
-		mmio_rmw_mask32(GPIO_MODER((port)), 0x3 << ((pin) * 2), (mode));                         \
-	} while (0)
+#define ospeed_is_valid(ospeed)                                                               \
+	(((ospeed) == GPIO_OSPEEDR_VERY_LOW_SPEED) || ((ospeed) == GPIO_OSPEEDR_LOW_SPEED) || \
+	 ((ospeed) == GPIO_OSPEEDR_HIGH_SPEED) || ((ospeed) == GPIO_OSPEEDR_VERY_HIGH_SPEED))
 
-#define gpio_pin_output_type_set(port, pin, ot)                         \
-	do {                                                            \
-		static_assert_port_valid((port));                       \
-		static_assert_pin_valid((pin));                         \
-                                                                        \
-		mmio_rmw_mask32(GPIO_OTYPER((port)), 1 << (pin), (ot)); \
-	} while (0)
+#define pupd_is_valid(pupd)                                                                \
+	(((pupd) == GPIO_PUPD_NO_PULL_UP_OR_PULL_DOWN) || ((pupd) == GPIO_PUPD_PULL_UP) || \
+	 ((pupd) == GPIO_PUPD_PULL_DOWN))
 
-#define gpio_pin_output_speed_set(port, pin, ospeed)                                                               \
+#define gpio_port_pin_mode_set(port, pin, mode)                                                                    \
 	do {                                                                                                       \
-		static_assert_port_valid((port));                                                                  \
-		static_assert_pin_valid((pin));                                                                    \
+		if (__builtin_constant_p((port)) && __builtin_constant_p((pin)) && __builtin_constant_p((mode))) { \
+			if (!port_is_valid((port)))                                                                \
+				port_not_valid();                                                                  \
                                                                                                                    \
-		static_assert(((ospeed) == GPIO_OSPEEDR_VERY_LOW_SPEED) || ((ospeed) == GPIO_OSPEEDR_LOW_SPEED) || \
-				      ((ospeed) == GPIO_OSPEEDR_HIGH_SPEED) ||                                     \
-				      ((ospeed) == GPIO_OSPEEDR_VERY_HIGH_SPEED),                                  \
-			      "Speed not valid");                                                                  \
+			if (!pin_is_valid((pin)))                                                                  \
+				pin_not_valid();                                                                   \
                                                                                                                    \
-		mmio_rmw_mask32(GPIO_OSPEEDR((port)), UINT32_C(0x3) << ((pin) * 2), (ospeed));                     \
+			if (!mode_is_valid((mode)))                                                                \
+				mode_not_valid();                                                                  \
+                                                                                                                   \
+			gpio_port_pin_mode_set_commit((port), (pin), (mode));                                      \
+		} else {                                                                                           \
+			gpio_port_pin_mode_set_runtime(port, pin, mode);                                           \
+		}                                                                                                  \
 	} while (0)
 
-#define gpio_pin_pupd_set(port, pin, pupd)                                                                      \
-	do {                                                                                                    \
-		static_assert_port_valid((port));                                                               \
-		static_assert_pin_valid((pin));                                                                 \
-                                                                                                                \
-		static_assert(((pupd) == GPIO_PUPD_NO_PULL_UP_OR_PULL_DOWN) || ((pupd) == GPIO_PUPD_PULL_UP) || \
-				      ((pupd) == GPIO_PUPD_PULL_DOWN),                                          \
-			      "Resistor type not valid");                                                       \
-                                                                                                                \
-		mmio_rmw_mask32(GPIO_PUPDR((port)), UINT32_C(0x3) << ((pin) * 2), (pupd));                      \
+#define gpio_port_pin_output_type_set(port, pin, ot)                                                             \
+	do {                                                                                                     \
+		if (__builtin_constant_p((port)) && __builtin_constant_p((pin)) && __builtin_constant_p((ot))) { \
+			if (!port_is_valid((port)))                                                              \
+				port_not_valid();                                                                \
+                                                                                                                 \
+			if (!pin_is_valid((pin)))                                                                \
+				pin_not_valid();                                                                 \
+                                                                                                                 \
+			if (!ot_is_valid((ot)))                                                                  \
+				ot_not_valid();                                                                  \
+                                                                                                                 \
+			gpio_port_pin_output_type_set_commit((port), (pin), (ot));                               \
+		} else {                                                                                         \
+			gpio_port_pin_output_type_set_runtime((port), (pin), (ot));                              \
+		}                                                                                                \
 	} while (0)
 
-#define gpio_pin_set_high(port, pin)                                   \
-	do {                                                           \
-		static_assert_port_valid((port));                      \
-		static_assert_pin_valid((pin));                        \
-                                                                       \
-		mmio_write32(GPIO_BSRR((port)), UINT32_C(1) << (pin)); \
+#define gpio_port_pin_output_speed_set(port, pin, ospeed)                                                            \
+	do {                                                                                                         \
+		if (__builtin_constant_p((port)) && __builtin_constant_p((pin)) && __builtin_constant_p((ospeed))) { \
+			if (!port_is_valid((port)))                                                                  \
+				port_not_valid();                                                                    \
+                                                                                                                     \
+			if (!pin_is_valid((pin)))                                                                    \
+				pin_not_valid();                                                                     \
+                                                                                                                     \
+			if (!ospeed_is_valid((ospeed)))                                                              \
+				ospeed_not_valid();                                                                  \
+                                                                                                                     \
+			gpio_port_pin_output_speed_set_commit((port), (pin), (ospeed));                              \
+		} else {                                                                                             \
+			gpio_port_pin_output_speed_set_runtime((port), (pin), (ospeed));                             \
+		}                                                                                                    \
 	} while (0)
 
-#define gpio_pin_set_low(port, pin)                                           \
-	do {                                                                  \
-		static_assert_port_valid((port));                             \
-		static_assert_pin_valid((pin));                               \
-                                                                              \
-		mmio_write32(GPIO_BSRR((port)), UINT32_C(1) << ((pin) + 16)); \
+#define gpio_port_pin_pupd_set(port, pin, pupd)                                                                    \
+	do {                                                                                                       \
+		if (__builtin_constant_p((port)) && __builtin_constant_p((pin)) && __builtin_constant_p((pupd))) { \
+			if (!port_is_valid((port)))                                                                \
+				port_not_valid();                                                                  \
+                                                                                                                   \
+			if (!pin_is_valid((pin)))                                                                  \
+				pin_not_valid();                                                                   \
+                                                                                                                   \
+			if (!pupd_is_valid((pupd)))                                                                \
+				pupd_not_valid();                                                                  \
+                                                                                                                   \
+			gpio_port_pin_pupd_set_commit((port), (pin), (pupd));                                      \
+		} else {                                                                                           \
+			gpio_port_pin_pupd_set_runtime((port), (pin), (pupd));                                     \
+		}                                                                                                  \
+	} while (0)
+
+#define gpio_port_pin_set_high(port, pin)                                          \
+	do {                                                                       \
+		if (__builtin_constant_p((port)) && __builtin_constant_p((pin))) { \
+			if (!port_is_valid((port)))                                \
+				port_not_valid();                                  \
+                                                                                   \
+			if (!pin_is_valid((pin)))                                  \
+				pin_not_valid();                                   \
+                                                                                   \
+			gpio_port_pin_set_high_commit((port), (pin));              \
+		} else {                                                           \
+			gpio_port_pin_set_high_runtime((port), (pin));             \
+		}                                                                  \
+	} while (0)
+
+#define gpio_port_pin_set_low(port, pin)                                           \
+	do {                                                                       \
+		if (__builtin_constant_p((port)) && __builtin_constant_p((pin))) { \
+			if (!port_is_valid((port)))                                \
+				port_not_valid();                                  \
+                                                                                   \
+			if (!pin_is_valid((pin)))                                  \
+				pin_not_valid();                                   \
+                                                                                   \
+			gpio_port_pin_set_low_commit((port), (pin));               \
+		} else {                                                           \
+			gpio_port_pin_set_low_runtime((port), (pin));              \
+		}                                                                  \
 	} while (0)
 
 #define GPIO_PIN_DEFINE(name, port, pin)              \
@@ -441,3 +519,85 @@ constexpr uint32_t GPIO_BRR_BR12 = 1 << 12;
 constexpr uint32_t GPIO_BRR_BR13 = 1 << 13;
 constexpr uint32_t GPIO_BRR_BR14 = 1 << 14;
 constexpr uint32_t GPIO_BRR_BR15 = 1 << 15;
+
+ALWAYS_INLINE static void gpio_port_pin_mode_set_commit(uintptr_t port, unsigned int pin, uint32_t mode)
+{
+	mmio_rmw_mask32(GPIO_MODER(port), UINT32_C(0x3) << (pin * 2), mode);
+}
+
+ALWAYS_INLINE static void gpio_port_pin_output_type_set_commit(uintptr_t port, unsigned int pin, uint32_t ot)
+{
+	mmio_rmw_mask32(GPIO_OTYPER(port), 1 << pin, ot);
+}
+
+ALWAYS_INLINE static void gpio_port_pin_output_speed_set_commit(uintptr_t port, unsigned int pin, uint32_t ospeed)
+{
+	mmio_rmw_mask32(GPIO_OSPEEDR(port), UINT32_C(0x3) << (pin * 2), ospeed);
+}
+
+ALWAYS_INLINE static void gpio_port_pin_pupd_set_commit(uintptr_t port, unsigned int pin, uint32_t pupd)
+{
+	mmio_rmw_mask32(GPIO_PUPDR(port), UINT32_C(0x3) << (pin * 2), pupd);
+}
+
+ALWAYS_INLINE static void gpio_port_pin_set_high_commit(uintptr_t port, unsigned int pin)
+{
+	mmio_write32(GPIO_BSRR(port), UINT32_C(1) << pin);
+}
+
+ALWAYS_INLINE static void gpio_port_pin_set_low_commit(uintptr_t port, unsigned int pin)
+{
+	mmio_write32(GPIO_BSRR(port), UINT32_C(1) << (pin + 16));
+}
+
+ALWAYS_INLINE static void gpio_port_pin_mode_set_runtime(uintptr_t port, unsigned int pin, uint32_t mode)
+{
+	assert(port_is_valid(port));
+	assert(pin_is_valid(pin));
+	assert(mode_is_valid(mode));
+
+	gpio_port_pin_mode_set_commit(port, pin, mode);
+}
+
+ALWAYS_INLINE static void gpio_port_pin_output_type_set_runtime(uintptr_t port, unsigned int pin, uint32_t ot)
+{
+	assert(port_is_valid(port));
+	assert(pin_is_valid(pin));
+	assert(ot_is_valid(ot));
+
+	gpio_port_pin_output_type_set_commit(port, pin, ot);
+}
+
+ALWAYS_INLINE static void gpio_port_pin_output_speed_set_runtime(uintptr_t port, unsigned int pin, uint32_t ospeed)
+{
+	assert(port_is_valid(port));
+	assert(pin_is_valid(pin));
+	assert(ospeed_is_valid(ospeed));
+
+	gpio_port_pin_output_speed_set_commit(port, pin, ospeed);
+}
+
+ALWAYS_INLINE static void gpio_port_pin_pupd_set_runtime(uintptr_t port, unsigned int pin, uint32_t pupd)
+{
+	assert(port_is_valid(port));
+	assert(pin_is_valid(pin));
+	assert(pupd_is_valid(pupd));
+
+	gpio_port_pin_pupd_set_commit(port, pin, pupd);
+}
+
+ALWAYS_INLINE static void gpio_port_pin_set_high_runtime(uintptr_t port, unsigned int pin)
+{
+	assert(port_is_valid(port));
+	assert(pin_is_valid(pin));
+
+	gpio_port_pin_set_high_commit(port, pin);
+}
+
+ALWAYS_INLINE static void gpio_port_pin_set_low_runtime(uintptr_t port, unsigned int pin)
+{
+	assert(port_is_valid(port));
+	assert(pin_is_valid(pin));
+
+	gpio_port_pin_set_low_commit(port, pin);
+}
