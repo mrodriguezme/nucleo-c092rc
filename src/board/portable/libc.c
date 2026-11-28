@@ -32,7 +32,6 @@ static int board_putc(char c, FILE *)
 {
 	asm volatile("cpsid i" ::: "memory");
 
-	for (;;) {
+	for (;;)
 		asm volatile("bkpt #0" ::: "memory");
-	}
 }
