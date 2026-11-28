@@ -16,7 +16,6 @@
 // TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-#include <stdlib.h>
 #include "board/board.h"
 #include "board/display.h"
 
@@ -25,8 +24,5 @@ int main()
 	board_init();
 	board_display_puts("NUCLEO-C092RC!");
 
-	for (;;)
-		;
-
-	return EXIT_FAILURE;
+	return board_run();
 }

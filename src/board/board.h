@@ -19,3 +19,4 @@
 #pragma once
 
 void board_init();
+int board_run();
