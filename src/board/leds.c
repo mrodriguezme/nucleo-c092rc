@@ -50,11 +50,11 @@ static struct led_ctrl_ops {
 };
 
 static struct blinky_led {
+	struct board_led_blinky_timing timing;
 	enum blinky_state state;
 	uint32_t prev_ticks;
 	uint32_t timeout_ticks;
 	unsigned int blinks_left;
-	struct board_led_blinky_timing timing;
 } blinky_cfg[BOARD_LED_COUNT];
 
 static void blinky_led_turn_on(enum board_led led_id)
