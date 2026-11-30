@@ -20,6 +20,7 @@
 #include "portable/portable.h"
 #include "display.h"
 #include "user_button.h"
+#include "leds.h"
 
 void board_init()
 {
@@ -32,4 +33,5 @@ void board_init()
 void board_process()
 {
 	board_user_button_poll();
+	board_leds_update();
 }

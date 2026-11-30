@@ -19,12 +19,18 @@ add_library(board INTERFACE)
 
 target_sources(
 	board INTERFACE
+	portable/mcu/exti.h
 	portable/mcu/gpio.h
+	portable/mcu/intrinsics.h
 	portable/mcu/irq.h
+	portable/mcu/nvic.h
 	portable/mcu/rcc.h
+	portable/mcu/systick.h
 	portable/mcu/util.h
 	portable/display.c
 	portable/display.h
+	portable/leds.c
+	portable/leds.h
 	portable/libc.c
 	portable/portable.c
 	portable/portable.h
@@ -39,6 +45,8 @@ target_sources(
 	display.h
 	event_queue.c
 	event_queue.h
+	leds.c
+	leds.h
 	user_button.c
 	user_button.h
 )

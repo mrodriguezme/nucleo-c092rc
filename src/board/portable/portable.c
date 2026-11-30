@@ -22,12 +22,15 @@
 #include "display.h"
 #include "user_button.h"
 #include "time.h"
+#include "leds.h"
 
 void board_portable_init()
 {
+	board_portable_time_init();
+
 	mmio_set32(RCC_IOPENR, RCC_IOPENR_GPIOAEN | RCC_IOPENR_GPIOBEN | RCC_IOPENR_GPIOCEN);
 
-	board_portable_time_init();
+	board_portable_leds_init();
 	board_portable_display_init();
 	board_portable_user_button_init();
 }

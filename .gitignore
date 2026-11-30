@@ -18,6 +18,6 @@
 .cache/**
 build_ceedling/**
 build_debug/**
-builg_release/**
+build_release/**
 
 compile_commands.json

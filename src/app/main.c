@@ -20,6 +20,7 @@
 
 #include "board/board.h"
 #include "board/display.h"
+#include "board/leds.h"
 
 NONNULL static void process_event(struct board_event_data *event)
 {
@@ -33,9 +34,38 @@ NONNULL static void process_event(struct board_event_data *event)
 	}
 }
 
+static void led_green_timing_set()
+{
+	struct board_led_blinky_timing *timing = board_led_blinky_timing_get(BOARD_LED_GREEN);
+
+	timing->repeat	   = BOARD_LED_BLINKY_REPEAT_ENABLED;
+	timing->num_blinks = 1;
+	timing->on_ms	   = 1000;
+	timing->off_ms	   = 1000;
+	timing->delay_ms   = 0;
+
+	board_led_blinky_start(BOARD_LED_GREEN);
+}
+
+static void led_blue_timing_set()
+{
+	struct board_led_blinky_timing *timing = board_led_blinky_timing_get(BOARD_LED_BLUE);
+
+	timing->repeat	   = BOARD_LED_BLINKY_REPEAT_ENABLED;
+	timing->num_blinks = 1;
+	timing->on_ms	   = 500;
+	timing->off_ms	   = 500;
+	timing->delay_ms   = 0;
+
+	board_led_blinky_start(BOARD_LED_BLUE);
+}
+
 int main()
 {
 	board_init();
+
+	led_green_timing_set();
+	led_blue_timing_set();
 
 	for (;;) {
 		board_process();
