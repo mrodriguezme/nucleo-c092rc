@@ -85,7 +85,7 @@ constexpr int VECTOR_MCU_BASE = 16;
 
 void isr_unhandled()
 {
-	board_irq_lock();
+	irq_lock();
 
 	for (;;)
 		asm volatile("bkpt #0" ::: "memory");

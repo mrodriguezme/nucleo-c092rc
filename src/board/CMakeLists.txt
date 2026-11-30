@@ -29,6 +29,8 @@ target_sources(
 	portable/portable.c
 	portable/portable.h
 	portable/startup.c
+	portable/time.c
+	portable/time.h
 	portable/user_button.c
 	portable/user_button.h
 	board.c

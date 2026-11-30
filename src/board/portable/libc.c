@@ -31,7 +31,7 @@ static int board_putc(char c, FILE *)
 
 [[noreturn]] void _exit(int)
 {
-	board_irq_lock();
+	irq_lock();
 
 	for (;;)
 		asm volatile("bkpt #0" ::: "memory");

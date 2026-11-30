@@ -19,17 +19,28 @@
 #include "user_button.h"
 #include "portable/user_button.h"
 #include "event_queue.h"
+#include "board/portable/time.h"
+
+static uint32_t ticks_prev = 0;
+
+constexpr uint32_t DEBOUNCE_TIME_MS = ms_to_ticks(30);
 
 void board_user_button_init()
 {
-
+	ticks_prev = board_ticks;
 }
 
 void board_user_button_poll()
 {
-	if (board_portable_user_button_rising_edge_detected()) {
-		struct board_event_data *event = board_event_queue_reserve();
-		event->type = BOARD_EVENT_TYPE_USER_BUTTON_PRESSED;
-		board_event_queue_commit();
+	uint32_t curr_ticks = board_ticks;
+
+	if ((curr_ticks - ticks_prev) >= DEBOUNCE_TIME_MS) {
+		if (board_portable_user_button_rising_edge_detected()) {
+			struct board_event_data *event = board_event_queue_reserve();
+
+			event->type = BOARD_EVENT_TYPE_USER_BUTTON_PRESSED;
+			board_event_queue_commit();
+		}
+		ticks_prev = curr_ticks;
 	}
 }

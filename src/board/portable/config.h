@@ -22,3 +22,4 @@
 #include "common/util.h"
 
 constexpr uint32_t BOARD_CPU_CLKFREQ_HZ = mhz_to_hz(12);
+constexpr uint32_t BOARD_TICK_RATE_HZ	= 1000;

@@ -24,7 +24,9 @@
 void board_init()
 {
 	board_portable_init();
+
 	board_display_init();
+	board_user_button_init();
 }
 
 void board_process()

@@ -21,11 +21,13 @@
 #include "mcu/rcc.h"
 #include "display.h"
 #include "user_button.h"
+#include "time.h"
 
 void board_portable_init()
 {
 	mmio_set32(RCC_IOPENR, RCC_IOPENR_GPIOAEN | RCC_IOPENR_GPIOBEN | RCC_IOPENR_GPIOCEN);
 
+	board_portable_time_init();
 	board_portable_display_init();
 	board_portable_user_button_init();
 }

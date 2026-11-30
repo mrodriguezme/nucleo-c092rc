@@ -57,14 +57,14 @@ extern struct board_event_queue board_event_queue;
 
 [[nodiscard]] ALWAYS_INLINE static struct board_event_data *board_event_queue_reserve()
 {
-	uint32_t key = board_irq_lock();
+	uint32_t key = irq_lock();
 
 	size_t write = board_event_queue.write;
 	size_t read  = board_event_queue.read;
 
 	if (unlikely((write - read) == BOARD_EVENT_QUEUE_CAPACITY)) {
 		board_event_queue.dropped++;
-		board_irq_unlock(key);
+		irq_unlock(key);
 
 		return nullptr;
 	}
@@ -78,7 +78,7 @@ ALWAYS_INLINE static void board_event_queue_commit()
 	atomic_signal_fence(memory_order_release);
 	board_event_queue.write++;
 
-	board_irq_unlock(board_event_queue.irq_key);
+	irq_unlock(board_event_queue.irq_key);
 }
 
 [[nodiscard]] ALWAYS_INLINE static struct board_event_data *board_event_queue_peek()
