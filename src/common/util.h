@@ -20,5 +20,7 @@
 
 #include <stdint.h>
 
-#define mhz_to_hz(mhz) ((mhz) * UINT32_C(1000000))
+#define mhz_to_hz(mhz)	  ((mhz) * UINT32_C(1000000))
+
 #define GENMASK32(hi, lo) (((UINT32_C(1) << ((hi) - (lo) + 1)) - 1) << (lo))
+#define ARRAY_SIZE(x)	  (sizeof(x) / sizeof((x)[0]))

@@ -24,5 +24,6 @@
 #define USED		    __attribute__((used))
 #define NOINLINE	    __attribute__((noinline))
 #define ALWAYS_INLINE	    __attribute__((always_inline)) inline
+#define NONNULL		    __attribute__((nonnull))
 #define likely(x)	    __builtin_expect(!!(x), 1)
 #define unlikely(x)	    __builtin_expect(!!(x), 0)

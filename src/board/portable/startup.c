@@ -17,7 +17,9 @@
 // SOFTWARE.
 
 #include <stdint.h>
+
 #include "common/compiler_support.h"
+#include "mcu/irq.h"
 
 extern void _start();
 extern uint32_t __stack;
@@ -83,8 +85,10 @@ constexpr int VECTOR_MCU_BASE = 16;
 
 void isr_unhandled()
 {
+	board_irq_lock();
+
 	for (;;)
-		;
+		asm volatile("bkpt #0" ::: "memory");
 }
 
 // clang-format off

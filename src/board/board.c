@@ -16,11 +16,10 @@
 // TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-#include <stdlib.h>
-
 #include "board.h"
 #include "portable/portable.h"
 #include "display.h"
+#include "user_button.h"
 
 void board_init()
 {
@@ -28,10 +27,7 @@ void board_init()
 	board_display_init();
 }
 
-int board_run()
+void board_process()
 {
-	for (;;)
-		;
-
-	return EXIT_FAILURE;
+	board_user_button_poll();
 }

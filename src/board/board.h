@@ -18,5 +18,7 @@
 
 #pragma once
 
+#include "event_queue.h"
+
 void board_init();
-int board_run();
+void board_process();

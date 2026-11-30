@@ -29,10 +29,16 @@ target_sources(
 	portable/portable.c
 	portable/portable.h
 	portable/startup.c
+	portable/user_button.c
+	portable/user_button.h
 	board.c
 	board.h
 	display.c
 	display.h
+	event_queue.c
+	event_queue.h
+	user_button.c
+	user_button.h
 )
 
 set_target_properties(
