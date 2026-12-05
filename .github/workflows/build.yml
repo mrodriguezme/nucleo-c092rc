@@ -2,7 +2,7 @@ name: Build
 
 on:
   push:
-    branches: [main, ci-test]
+    branches: [main, ci-impl]
   pull_request:
   workflow_dispatch:
 
