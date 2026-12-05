@@ -28,3 +28,8 @@ void board_display_puts(const char *src)
 {
 	hd44780_puts(src);
 }
+
+void board_display_clear()
+{
+	hd44780_clear();
+}

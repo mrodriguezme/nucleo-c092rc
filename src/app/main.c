@@ -18,15 +18,32 @@
 
 #include <stdlib.h>
 
+#include "common/util.h"
+
 #include "board/board.h"
 #include "board/display.h"
 #include "board/leds.h"
+
+static const char *const str_list[] = {
+	// clang-format off
+
+	[0]	= "Hello",
+	[1]	= "from",
+	[2]	= "NUCLE0-C092RC!"
+
+	// clang-format off
+};
+
+static size_t str_list_idx = 0;
 
 NONNULL static void process_event(struct board_event_data *event)
 {
 	switch (event->type) {
 	case BOARD_EVENT_TYPE_USER_BUTTON_PRESSED:
-		board_display_puts("NUCLEO-C092RC!");
+		board_display_clear();
+		board_display_puts(str_list[str_list_idx]);
+
+		str_list_idx = (str_list_idx + 1) % ARRAY_SIZE(str_list);
 		break;
 
 	default:

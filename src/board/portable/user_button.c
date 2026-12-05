@@ -39,12 +39,13 @@ void board_portable_user_button_init()
 	mmio_set32(EXTI_IMR1, USER_BUTTON_PIN_EXTI);
 
 	mmio_rmw_mask32(USER_BUTTON_PORT_EXTICR, USER_BUTTON_PORT_EXTICR_MASK, USER_BUTTON_PORT_EXTICR_PORT);
+	mmio_write32(USER_BUTTON_PORT_EDGE_TRIGGER_POLL_REG, USER_BUTTON_PIN_EXTI);
 }
 
-bool board_portable_user_button_rising_edge_detected()
+bool board_portable_user_button_pressed()
 {
 	if (mmio_read32(USER_BUTTON_PORT_EDGE_TRIGGER_POLL_REG) & USER_BUTTON_PIN_EXTI) {
-		mmio_set32(USER_BUTTON_PORT_EDGE_TRIGGER_POLL_REG, USER_BUTTON_PIN_EXTI);
+		mmio_write32(USER_BUTTON_PORT_EDGE_TRIGGER_POLL_REG, USER_BUTTON_PIN_EXTI);
 		return true;
 	}
 	return false;

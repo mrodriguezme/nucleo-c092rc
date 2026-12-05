@@ -27,6 +27,7 @@ void hd44780_init(void);
 // ----------------------------------------------------------------------------------------
 void hd44780_printf(const char *s, ...);
 void hd44780_puts(const char *s);
+void hd44780_clear(void);
 
 // ----------------------------------------------------------------------------------------
 // Functions required to be supplied by application

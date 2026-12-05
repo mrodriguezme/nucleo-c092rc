@@ -84,7 +84,7 @@ void hd44780_init(void)
 
 	send_byte(HD44780_RS_COMMAND, 0x28, TIMEOUT_US_DEFAULT);
 	send_byte(HD44780_RS_COMMAND, 0x08, TIMEOUT_US_DEFAULT);
-	send_byte(HD44780_RS_COMMAND, 0x01, CLEAR_DISPLAY_TIMEOUT_US);
+	hd44780_clear();
 	send_byte(HD44780_RS_COMMAND, 0x06, TIMEOUT_US_DEFAULT);
 	send_byte(HD44780_RS_COMMAND, 0x0C, TIMEOUT_US_DEFAULT);
 }
@@ -112,4 +112,9 @@ void hd44780_puts(const char *s)
 {
 	for (uint32_t len = 0; *s && (len < NUM_COLS); ++len, ++s)
 		send_byte(HD44780_RS_DATA, *s, TIMEOUT_US_DEFAULT);
+}
+
+void hd44780_clear(void)
+{
+	send_byte(HD44780_RS_COMMAND, 0x01, CLEAR_DISPLAY_TIMEOUT_US);
 }

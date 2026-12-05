@@ -19,4 +19,4 @@
 #pragma once
 
 void board_portable_user_button_init();
-[[nodiscard]] bool board_portable_user_button_rising_edge_detected();
+[[nodiscard]] bool board_portable_user_button_pressed();

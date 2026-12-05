@@ -20,3 +20,4 @@
 
 void board_display_init();
 void board_display_puts(const char *src);
+void board_display_clear();
