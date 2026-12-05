@@ -1,0 +1,41 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-test:
+    name: Build & test (${{ matrix.type }})
+    runs-on: ubuntu-latest
+    container:
+      image: mrodriguez0/nucleo-c092rc@sha256:50e23f14de3e0d551f2b349cf41fe25a60f342b29f6f89bfb0c579b7f8670d2e
+    strategy:
+      fail-fast: false
+      matrix:
+        type: [debug, release]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake --preset build_${{ matrix.type }}
+
+      - name: Build
+        run: cmake --build build_${{ matrix.type }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nucleo-c092rc-${{ matrix.type }}
+          path: build_${{ matrix.type }}/nucleo-c092rc.elf
+
+  docs:
+    needs: build-test
+    runs-on: ubuntu-latest
+    container:
+      image: mrodriguez0/nucleo-c092rc@sha256:50e23f14de3e0d551f2b349cf41fe25a60f342b29f6f89bfb0c579b7f8670d2e
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate docs
+        run: cd docs && doxygen
+
