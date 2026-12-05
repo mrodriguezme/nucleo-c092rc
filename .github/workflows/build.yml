@@ -12,6 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: mrodriguez0/nucleo-c092rc@sha256:50e23f14de3e0d551f2b349cf41fe25a60f342b29f6f89bfb0c579b7f8670d2e
+      options: --user root
     strategy:
       fail-fast: false
       matrix:
