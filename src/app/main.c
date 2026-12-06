@@ -27,9 +27,11 @@
 static const char *const str_list[] = {
 	// clang-format off
 
-	[0]	= "Hello",
-	[1]	= "from",
-	[2]	= "NUCLE0-C092RC!"
+	[0]	= "Greetings from..",
+	[1]	= "NUCLEO-C092RC!!!",
+	[2]	= "STM32 HAL? Nah.",
+	[3]	= "CMSIS? Nope.",
+	[4]	= "Fun? Yes."
 
 	// clang-format off
 };
