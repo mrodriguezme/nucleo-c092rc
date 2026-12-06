@@ -9,6 +9,6 @@ There's no real agenda, other than what I feel like playing with. No vendor code
 
 ### Proofs of life
 
-#### Independent LED blinky timing control with HD44780 control and user button handling
+#### Independent LED blinky timing control with HD44780 control and user button handling (ffa70d6)
 
 ![Demo 01](assets/demo_01.gif)
