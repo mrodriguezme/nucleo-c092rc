@@ -17,14 +17,16 @@
 // SOFTWARE.
 
 #include "board.h"
-#include "portable/portable.h"
+
+#include "hal/hal.h"
+
 #include "display.h"
 #include "user_button.h"
 #include "leds.h"
 
 void board_init()
 {
-	board_portable_init();
+	hal_init();
 
 	board_display_init();
 	board_user_button_init();

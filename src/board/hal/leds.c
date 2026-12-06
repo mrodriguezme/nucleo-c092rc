@@ -30,31 +30,31 @@ GPIO_PIN_DEFINE(LED_BLUE, C, 9);
 		gpio_port_pin_pupd_set((port), (pin), GPIO_PUPD_NO_PULL_UP_OR_PULL_DOWN);    \
 	} while (0)
 
-void board_portable_leds_init()
+void hal_leds_init()
 {
-	board_portable_led_green_off();
-	board_portable_led_blue_off();
+	hal_led_green_off();
+	hal_led_blue_off();
 
 	pin_init_output(LED_GREEN_PORT, LED_GREEN_PIN);
 	pin_init_output(LED_BLUE_PORT, LED_BLUE_PIN);
 }
 
-void board_portable_led_green_on()
+void hal_led_green_on()
 {
 	gpio_port_pin_set_high(LED_GREEN_PORT, LED_GREEN_PIN);
 }
 
-void board_portable_led_green_off()
+void hal_led_green_off()
 {
 	gpio_port_pin_set_low(LED_GREEN_PORT, LED_GREEN_PIN);
 }
 
-void board_portable_led_blue_on()
+void hal_led_blue_on()
 {
 	gpio_port_pin_set_low(LED_BLUE_PORT, LED_BLUE_PIN);
 }
 
-void board_portable_led_blue_off()
+void hal_led_blue_off()
 {
 	gpio_port_pin_set_high(LED_BLUE_PORT, LED_BLUE_PIN);
 }

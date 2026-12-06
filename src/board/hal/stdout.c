@@ -36,11 +36,11 @@ static void gpio_init()
 
 static void uart_init()
 {
-	mmio_write32(USART_BRR(STDOUT_UART), BOARD_CPU_CLKFREQ_HZ / STDOUT_UART_BAUD_RATE);
-	mmio_write32(USART_CR1(STDOUT_UART), USART_CR1_TE | USART_CR1_UE);
+	mmio_write32(USART_BRR(HAL_STDOUT_UART), HAL_CPU_CLKFREQ_HZ / STDOUT_UART_BAUD_RATE);
+	mmio_write32(USART_CR1(HAL_STDOUT_UART), USART_CR1_TE | USART_CR1_UE);
 }
 
-void board_portable_stdout_init()
+void hal_stdout_init()
 {
 	gpio_init();
 	uart_init();

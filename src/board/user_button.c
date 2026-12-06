@@ -17,13 +17,16 @@
 // SOFTWARE.
 
 #include "user_button.h"
-#include "portable/user_button.h"
+
+#include "hal/user_button.h"
+#include "hal/time.h"
+
 #include "event_queue.h"
-#include "board/portable/time.h"
+#include "time.h"
 
 static uint32_t ticks_prev = 0;
 
-constexpr uint32_t DEBOUNCE_TIME_MS = ms_to_ticks(10);
+constexpr uint32_t DEBOUNCE_TIME_MS = hal_ms_to_ticks(10);
 
 void board_user_button_init()
 {
@@ -35,7 +38,7 @@ void board_user_button_poll()
 	uint32_t curr_ticks = board_ticks;
 
 	if ((curr_ticks - ticks_prev) >= DEBOUNCE_TIME_MS) {
-		if (board_portable_user_button_pressed()) {
+		if (hal_user_button_pressed()) {
 			struct board_event_data *event = board_event_queue_reserve();
 
 			event->type = BOARD_EVENT_TYPE_USER_BUTTON_PRESSED;

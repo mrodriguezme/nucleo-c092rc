@@ -18,8 +18,8 @@
 
 #include <stdio.h>
 
-#include "portable/stdout.h"
-#include "portable/util.h"
+#include "hal/stdout.h"
+#include "hal/util.h"
 
 static int board_putc(char c, FILE *);
 
@@ -30,9 +30,9 @@ FILE *const stdout = &__stdio;
 
 static int board_putc(char c, FILE *)
 {
-	while (board_portable_stdout_tx_busy())
-		board_nop();
+	while (hal_stdout_tx_busy())
+		hal_nop();
 
-	board_portable_stdout_tx(c);
+	hal_stdout_tx(c);
 	return c;
 }

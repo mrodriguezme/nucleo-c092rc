@@ -17,10 +17,10 @@
 // SOFTWARE.
 
 #include <stddef.h>
-#include "portable/util.h"
+#include "hal/util.h"
 
 [[noreturn]] void _exit(int)
 {
-	board_halt();
+	hal_halt();
 	unreachable();
 }

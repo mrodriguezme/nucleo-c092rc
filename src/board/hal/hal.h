@@ -18,4 +18,4 @@
 
 #pragma once
 
-void board_portable_display_init();
+void hal_init();

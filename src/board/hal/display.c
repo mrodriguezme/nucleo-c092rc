@@ -59,7 +59,7 @@ static void gpio_init()
 
 void hd44780_delay_us(uint16_t us)
 {
-	delay_us(BOARD_CPU_CLKFREQ_HZ, us);
+	delay_us(HAL_CPU_CLKFREQ_HZ, us);
 }
 
 void hd44780_rs_pin_set(bool level)
@@ -92,7 +92,7 @@ void hd44780_db7_pin_set(bool level)
 	pin_level_set(DISPLAY_PIN_DB7_PORT, DISPLAY_PIN_DB7_PIN, level);
 }
 
-void board_portable_display_init()
+void hal_display_init()
 {
 	gpio_init();
 }

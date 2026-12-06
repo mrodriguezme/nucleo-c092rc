@@ -21,8 +21,8 @@
 
 #include "leds.h"
 
-#include "portable/leds.h"
-#include "portable/time.h"
+#include "hal/leds.h"
+#include "time.h"
 
 enum blinky_state {
 	BLINKY_IDLE,
@@ -37,13 +37,13 @@ static struct led_ctrl_ops {
 	// clang-format off
 
 	[BOARD_LED_GREEN] = {
-		.on	= board_portable_led_green_on,
-		.off	= board_portable_led_green_off
+		.on	= hal_led_green_on,
+		.off	= hal_led_green_off
 	},
 
 	[BOARD_LED_BLUE] = {
-		.on	= board_portable_led_blue_on,
-		.off	= board_portable_led_blue_off
+		.on	= hal_led_blue_on,
+		.off	= hal_led_blue_off
 	}
 
 	// clang-format on

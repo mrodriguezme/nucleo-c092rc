@@ -20,16 +20,14 @@
 #include "mcu/systick.h"
 #include "config.h"
 
-uint32_t board_ticks = 0;
-
 void isr_systick()
 {
-	board_ticks++;
+	hal_time_ticked();
 }
 
-void board_portable_time_init()
+void hal_time_init()
 {
-	mmio_write32(SYST_RVR, (BOARD_CPU_CLKFREQ_HZ / BOARD_TICK_RATE_HZ) - 1);
+	mmio_write32(SYST_RVR, (HAL_CPU_CLKFREQ_HZ / HAL_TICK_RATE_HZ) - 1);
 	mmio_write32(SYST_CVR, 0);
 	mmio_write32(SYST_CSR, SYST_CSR_CLKSOURCE | SYST_CSR_TICKINT | SYST_CSR_ENABLE);
 

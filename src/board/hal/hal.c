@@ -16,10 +16,25 @@
 // TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-#pragma once
+#include "hal.h"
 
-#include <stdint.h>
-#include "common/util.h"
+#include "common/mmio.h"
+#include "mcu/rcc.h"
 
-constexpr uint32_t BOARD_CPU_CLKFREQ_HZ = mhz_to_hz(12);
-constexpr uint32_t BOARD_TICK_RATE_HZ	= 1000;
+#include "display.h"
+#include "leds.h"
+#include "stdout.h"
+#include "time.h"
+#include "user_button.h"
+
+void hal_init()
+{
+	mmio_set32(RCC_IOPENR, RCC_IOPENR_GPIOAEN | RCC_IOPENR_GPIOBEN | RCC_IOPENR_GPIOCEN);
+	mmio_set32(RCC_APBENR1, 1 << 17);
+
+	hal_time_init();
+	hal_stdout_init();
+	hal_leds_init();
+	hal_display_init();
+	hal_user_button_init();
+}

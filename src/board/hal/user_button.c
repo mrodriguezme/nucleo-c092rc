@@ -28,7 +28,7 @@ constexpr uint32_t USER_BUTTON_PORT_EXTICR_PORT		  = EXTI_EXTICR_GPIOC;
 constexpr uint32_t USER_BUTTON_PORT_EDGE_TRIGGER_CFG_REG  = EXTI_RTSR1;
 constexpr uint32_t USER_BUTTON_PORT_EDGE_TRIGGER_POLL_REG = EXTI_RPR1;
 
-void board_portable_user_button_init()
+void hal_user_button_init()
 {
 	// Warning: The PC13 I/O used for the user button must be set in INPUT, pull‑up (PU) with debouncing.
 	// Never set the PC13 in OUTPUT level HIGH to avoid a shortcut when the user button is pressed.
@@ -42,7 +42,7 @@ void board_portable_user_button_init()
 	mmio_write32(USER_BUTTON_PORT_EDGE_TRIGGER_POLL_REG, USER_BUTTON_PIN_EXTI);
 }
 
-bool board_portable_user_button_pressed()
+bool hal_user_button_pressed()
 {
 	if (mmio_read32(USER_BUTTON_PORT_EDGE_TRIGGER_POLL_REG) & USER_BUTTON_PIN_EXTI) {
 		mmio_write32(USER_BUTTON_PORT_EDGE_TRIGGER_POLL_REG, USER_BUTTON_PIN_EXTI);

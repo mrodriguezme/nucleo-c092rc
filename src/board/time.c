@@ -16,20 +16,11 @@
 // TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-#include "mcu/irq.h"
+#include "time.h"
 
-#ifdef UNIT_TESTING
-#include "irq_fake.h"
-#else
+uint32_t board_ticks = 0;
 
- [[nodiscard]] ALWAYS_INLINE static uint32_t board_irq_lock()
+void hal_time_ticked()
 {
-	return irq_lock();
+	board_ticks++;
 }
-
-ALWAYS_INLINE static void board_irq_unlock(uint32_t key)
-{
-	irq_unlock(key);
-}
-
-#endif // UNIT_TESTING

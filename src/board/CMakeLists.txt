@@ -19,29 +19,29 @@ add_library(board INTERFACE)
 
 target_sources(
 	board INTERFACE
-	portable/mcu/exti.h
-	portable/mcu/gpio.h
-	portable/mcu/intrinsics.h
-	portable/mcu/irq.h
-	portable/mcu/nvic.h
-	portable/mcu/rcc.h
-	portable/mcu/systick.h
-	portable/mcu/usart.h
-	portable/mcu/util.h
-	portable/config.h
-	portable/display.c
-	portable/display.h
-	portable/leds.c
-	portable/leds.h
-	portable/portable.c
-	portable/portable.h
-	portable/startup.c
-	portable/stdout.c
-	portable/stdout.h
-	portable/time.c
-	portable/time.h
-	portable/user_button.c
-	portable/user_button.h
+	hal/mcu/exti.h
+	hal/mcu/gpio.h
+	hal/mcu/intrinsics.h
+	hal/mcu/irq.h
+	hal/mcu/nvic.h
+	hal/mcu/rcc.h
+	hal/mcu/systick.h
+	hal/mcu/usart.h
+	hal/mcu/util.h
+	hal/config.h
+	hal/display.c
+	hal/display.h
+	hal/leds.c
+	hal/leds.h
+	hal/hal.c
+	hal/hal.h
+	hal/startup.c
+	hal/stdout.c
+	hal/stdout.h
+	hal/time.c
+	hal/time.h
+	hal/user_button.c
+	hal/user_button.h
 	board.c
 	board.h
 	display.c
@@ -52,14 +52,16 @@ target_sources(
 	leds.h
 	libc.c
 	stdout.c
+	time.c
+	time.h
 	user_button.c
 	user_button.h
 )
 
 set_target_properties(
 	board PROPERTIES
-	INTERFACE_LINK_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/portable/board.ld"
+	INTERFACE_LINK_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/hal/board.ld"
 )
 
 target_link_libraries(board INTERFACE drivers)
-toolchain_target_linker_script_set(board "${CMAKE_CURRENT_SOURCE_DIR}/portable/board.ld")
+toolchain_target_linker_script_set(board "${CMAKE_CURRENT_SOURCE_DIR}/hal/board.ld")

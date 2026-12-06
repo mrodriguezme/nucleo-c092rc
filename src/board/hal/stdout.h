@@ -20,16 +20,16 @@
 #include "common/mmio.h"
 #include "mcu/usart.h"
 
-constexpr uintptr_t STDOUT_UART = USART2_BASE;
+constexpr uintptr_t HAL_STDOUT_UART = USART2_BASE;
 
-void board_portable_stdout_init();
+void hal_stdout_init();
 
-[[nodiscard]] ALWAYS_INLINE static bool board_portable_stdout_tx_busy()
+[[nodiscard]] ALWAYS_INLINE static bool hal_stdout_tx_busy()
 {
-	return !(mmio_read32(USART_ISR(STDOUT_UART)) & USART_ISR_TXFNF);
+	return !(mmio_read32(USART_ISR(HAL_STDOUT_UART)) & USART_ISR_TXFNF);
 }
 
-ALWAYS_INLINE static void board_portable_stdout_tx(uint8_t c)
+ALWAYS_INLINE static void hal_stdout_tx(uint8_t c)
 {
-	mmio_write32(USART_TDR(STDOUT_UART), c);
+	mmio_write32(USART_TDR(HAL_STDOUT_UART), c);
 }

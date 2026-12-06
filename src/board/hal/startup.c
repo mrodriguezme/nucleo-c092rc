@@ -22,7 +22,7 @@
 extern void _start();
 extern uint32_t __stack;
 
-constexpr int VECTOR_MCU_BASE = 16;
+constexpr size_t VECTOR_MCU_BASE = 16;
 
 #define VECTOR_TABLE_DATA(X) \
 	X(0, &__stack)       \
@@ -83,7 +83,7 @@ constexpr int VECTOR_MCU_BASE = 16;
 
 void isr_unhandled()
 {
-	board_halt();
+	hal_halt();
 	unreachable();
 }
 

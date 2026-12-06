@@ -18,18 +18,8 @@
 
 #pragma once
 
-#include "mcu/intrinsics.h"
-#include "irq.h"
+#include <stdint.h>
+#include "common/util.h"
 
-ALWAYS_INLINE static void board_nop()
-{
-	nop();
-}
-
-ALWAYS_INLINE static void board_halt()
-{
-	(void)board_irq_lock();
-
-	for (;;)
-		bkpt();
-}
+constexpr uint32_t HAL_CPU_CLKFREQ_HZ = mhz_to_hz(12);
+constexpr uint32_t HAL_TICK_RATE_HZ   = 1000;

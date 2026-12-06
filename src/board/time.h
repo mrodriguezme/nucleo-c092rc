@@ -18,5 +18,6 @@
 
 #pragma once
 
-void board_portable_user_button_init();
-[[nodiscard]] bool board_portable_user_button_pressed();
+#include <stdint.h>
+
+extern uint32_t board_ticks;
