@@ -6,6 +6,9 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 env:
   PROJECT: nucleo-c092rc
 
@@ -22,14 +25,20 @@ jobs:
         type: [debug, release]
     steps:
       - uses: actions/checkout@v4
-      - run: cmake --preset ${{ matrix.type }}
-      - run: cmake --build build_${{ matrix.type }}
+
+      - name: Configure
+        run: cmake --preset ${{ matrix.type }}
+
+      - name: Build
+        run: cmake --build build_${{ matrix.type }}
+
       - uses: actions/upload-artifact@v4
         with:
-          name: firmware-${{ matrix.type }}
+          name: tmp-firmware-${{ matrix.type }}
           path: |
             build_${{ matrix.type }}/${{ env.PROJECT }}.elf
             build_${{ matrix.type }}/${{ env.PROJECT }}.map
+          retention-days: 1
 
   docs:
     name: Generate documentation
@@ -40,12 +49,15 @@ jobs:
       options: --user root
     steps:
       - uses: actions/checkout@v4
+
       - name: Generate docs
         run: cd docs && doxygen
+
       - uses: actions/upload-artifact@v4
         with:
-          name: docs-html
+          name: tmp-docs-html
           path: docs/output/html
+          retention-days: 1
 
   package:
     name: Package (${{ matrix.type }})
@@ -57,13 +69,34 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: firmware-${{ matrix.type }}
+          name: tmp-firmware-${{ matrix.type }}
           path: package
+
       - uses: actions/download-artifact@v4
         with:
-          name: docs-html
+          name: tmp-docs-html
           path: package/docs
+
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ env.PROJECT }}-${{ matrix.type }}
           path: package
+
+  cleanup:
+    name: Remove intermediate artifacts
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Delete tmp-* artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          gh api --paginate "repos/$REPO/actions/runs/$RUN_ID/artifacts" \
+            --jq '.artifacts[] | select(.name | startswith("tmp-")) | .id' |
+          while read -r id; do
+            gh api -X DELETE "repos/$REPO/actions/artifacts/$id"
+          done
