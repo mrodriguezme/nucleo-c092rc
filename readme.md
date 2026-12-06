@@ -1,6 +1,6 @@
 # NUCLEO-C092RC Playground
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Build](https://github.com/mrodriguezme/nucleo-c092rc/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/mrodriguezme/nucleo-c092rc/actions/workflows/build.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 ## Introduction
 
