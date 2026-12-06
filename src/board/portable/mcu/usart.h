@@ -23,7 +23,6 @@
 
 #pragma once
 
-#include "common/mmio.h"
 #include "common/util.h"
 
 /** @defgroup usart_mmio STM32C092RC USART MMIO addresses
