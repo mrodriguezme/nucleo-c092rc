@@ -55,6 +55,12 @@ find_program(
 	REQUIRED
 )
 
+find_program(
+	CMAKE_STRIP
+	NAMES arm-none-eabi-strip
+	REQUIRED
+)
+
 execute_process(
         COMMAND ${CMAKE_C_COMPILER} -print-sysroot
         OUTPUT_VARIABLE TOOLCHAIN_SYSROOT
@@ -114,5 +120,15 @@ function(toolchain_target_size_print TARGET)
 		TARGET ${TARGET}
 		POST_BUILD COMMAND
 		${CMAKE_SIZE_UTIL} -B $<TARGET_FILE:${TARGET}>
+	)
+endfunction()
+
+function(toolchain_strip_executable TARGET)
+        add_custom_command(
+		TARGET ${TARGET}
+		POST_BUILD
+		COMMAND ${CMAKE_STRIP} --strip-all "$<TARGET_FILE:${TARGET}>"
+		COMMENT "Stripping ${TARGET}"
+		VERBATIM
 	)
 endfunction()

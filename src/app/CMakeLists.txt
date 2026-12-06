@@ -31,3 +31,7 @@ set_target_properties(
 
 toolchain_target_map_file_set(nucleo-c092rc nucleo-c092rc.map)
 toolchain_target_size_print(nucleo-c092rc)
+
+if (CMAKE_BUILD_TYPE STREQUAL "Release")
+	toolchain_strip_executable(nucleo-c092rc)
+endif()
