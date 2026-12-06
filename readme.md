@@ -5,7 +5,16 @@
 ## Introduction
 
 This is just my personal playground for the [NUCLEO-C092RC](https://www.st.com/en/evaluation-tools/nucleo-c092rc.html).
-There's no real agenda, other than what I feel like playing with. No vendor code is used.
+There's no real agenda, other than what I feel like playing with. No vendor code is used - this is a learning project
+into the inner workings of STM32.
+
+> This repository should not be viewed as a tutorial in professional embedded engineering - that is not the intended
+> purpose. Even the architecture I've chosen does not apply to all applications in the field, and writing an application
+> without vendor code in a professional setting is very likely to be unacceptably time consuming and error prone and may
+> affect your ability to get support from vendors. Even though I personally believe you're better off without vendor
+> code and tooling for a variety of reasons (and even _that_ isn't true for every situation), in a professional setting
+> you are probably going to come away burned. Unless you have solid, justifiable reasoning with verifiable evidence that
+> you absolutely must do this, only one word applies otherwise: DON'T.
 
 ### Architecture (high to low level, in order)
 
