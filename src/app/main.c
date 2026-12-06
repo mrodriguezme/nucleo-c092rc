@@ -16,6 +16,7 @@
 // TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
+#include <stdio.h>
 #include <stdlib.h>
 
 #include "common/util.h"
@@ -46,6 +47,8 @@ NONNULL static void process_event(struct board_event_data *event)
 		board_display_puts(str_list[str_list_idx]);
 
 		str_list_idx = (str_list_idx + 1) % ARRAY_SIZE(str_list);
+
+		printf("User button pressed!\r\n");
 		break;
 
 	default:
@@ -79,22 +82,27 @@ static void led_blue_timing_set()
 	board_led_blinky_start(BOARD_LED_BLUE);
 }
 
+static void process_board_events()
+{
+	struct board_event_data *event;
+
+	while ((event = board_event_queue_peek())) {
+		process_event(event);
+		board_event_queue_consume(&event);
+	}
+}
+
 int main()
 {
 	board_init();
+	printf("NUCLEO-C092RC Playground - stdout active\r\n");
 
 	led_green_timing_set();
 	led_blue_timing_set();
 
 	for (;;) {
 		board_process();
-
-		struct board_event_data *event;
-
-		while ((event = board_event_queue_peek())) {
-			process_event(event);
-			board_event_queue_consume(&event);
-		}
+		process_board_events();
 	}
 	return EXIT_FAILURE;
 }

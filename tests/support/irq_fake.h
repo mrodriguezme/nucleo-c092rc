@@ -32,13 +32,13 @@ static inline void fake_irq_reset()
         fake_irq_last_unlock_key = 0;
 }
 
-static inline uint32_t irq_lock()
+static inline uint32_t board_irq_lock()
 {
         fake_irq_lock_count++;
         return FAKE_IRQ_KEY;
 }
 
-static inline void irq_unlock(uint32_t key)
+static inline void board_irq_unlock(uint32_t key)
 {
         fake_irq_unlock_count++;
         fake_irq_last_unlock_key = key;

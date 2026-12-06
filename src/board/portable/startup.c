@@ -16,10 +16,8 @@
 // TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-#include <stdint.h>
-
-#include "common/compiler_support.h"
-#include "mcu/irq.h"
+#include <stddef.h>
+#include "util.h"
 
 extern void _start();
 extern uint32_t __stack;
@@ -85,10 +83,8 @@ constexpr int VECTOR_MCU_BASE = 16;
 
 void isr_unhandled()
 {
-	irq_lock();
-
-	for (;;)
-		asm volatile("bkpt #0" ::: "memory");
+	board_halt();
+	unreachable();
 }
 
 // clang-format off

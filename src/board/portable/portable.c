@@ -17,19 +17,23 @@
 // SOFTWARE.
 
 #include "portable.h"
+
 #include "common/mmio.h"
 #include "mcu/rcc.h"
+
 #include "display.h"
-#include "user_button.h"
-#include "time.h"
 #include "leds.h"
+#include "stdout.h"
+#include "time.h"
+#include "user_button.h"
 
 void board_portable_init()
 {
-	board_portable_time_init();
-
 	mmio_set32(RCC_IOPENR, RCC_IOPENR_GPIOAEN | RCC_IOPENR_GPIOBEN | RCC_IOPENR_GPIOCEN);
+	mmio_set32(RCC_APBENR1, 1 << 17);
 
+	board_portable_time_init();
+	board_portable_stdout_init();
 	board_portable_leds_init();
 	board_portable_display_init();
 	board_portable_user_button_init();

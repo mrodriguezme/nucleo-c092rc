@@ -17,22 +17,22 @@
 // SOFTWARE.
 
 #include <stdio.h>
-#include "mcu/irq.h"
+
+#include "portable/stdout.h"
+#include "portable/util.h"
 
 static int board_putc(char c, FILE *);
 
 static FILE __stdio = FDEV_SETUP_STREAM(board_putc, nullptr, nullptr, _FDEV_SETUP_WRITE);
-FILE *const stderr  = &__stdio;
+
+FILE *const stderr = &__stdio;
+FILE *const stdout = &__stdio;
 
 static int board_putc(char c, FILE *)
 {
+	while (board_portable_stdout_tx_busy())
+		board_nop();
+
+	board_portable_stdout_tx(c);
 	return c;
-}
-
-[[noreturn]] void _exit(int)
-{
-	irq_lock();
-
-	for (;;)
-		asm volatile("bkpt #0" ::: "memory");
 }

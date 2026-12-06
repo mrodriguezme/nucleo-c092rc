@@ -21,11 +21,7 @@
 #include <stdint.h>
 #include "common/compiler_support.h"
 
-#ifdef UNIT_TESTING
-#include "irq_fake.h"
-#else
-
-ALWAYS_INLINE static uint32_t irq_lock()
+[[nodiscard]] ALWAYS_INLINE static uint32_t irq_lock()
 {
 	uint32_t key;
 	asm volatile("MRS %0, PRIMASK\n\t"
@@ -38,5 +34,3 @@ ALWAYS_INLINE static void irq_unlock(uint32_t key)
 {
 	asm volatile("MSR PRIMASK, %0" ::"r"(key) : "memory");
 }
-
-#endif // UNIT_TESTING

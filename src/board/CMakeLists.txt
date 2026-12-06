@@ -26,15 +26,18 @@ target_sources(
 	portable/mcu/nvic.h
 	portable/mcu/rcc.h
 	portable/mcu/systick.h
+	portable/mcu/usart.h
 	portable/mcu/util.h
+	portable/config.h
 	portable/display.c
 	portable/display.h
 	portable/leds.c
 	portable/leds.h
-	portable/libc.c
 	portable/portable.c
 	portable/portable.h
 	portable/startup.c
+	portable/stdout.c
+	portable/stdout.h
 	portable/time.c
 	portable/time.h
 	portable/user_button.c
@@ -47,6 +50,8 @@ target_sources(
 	event_queue.h
 	leds.c
 	leds.h
+	libc.c
+	stdout.c
 	user_button.c
 	user_button.h
 )

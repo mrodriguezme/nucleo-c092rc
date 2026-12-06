@@ -34,3 +34,8 @@ ALWAYS_INLINE static void nop()
 {
 	asm volatile("NOP" ::: "memory");
 }
+
+ALWAYS_INLINE static void bkpt()
+{
+	asm volatile("bkpt #0" ::: "memory");
+}
