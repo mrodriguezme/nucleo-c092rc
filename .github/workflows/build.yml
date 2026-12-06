@@ -32,6 +32,7 @@ jobs:
           path: build_${{ matrix.type }}/nucleo-c092rc.elf
 
   docs:
+    name: Generate documentation
     needs: build-test
     runs-on: ubuntu-latest
     container:
