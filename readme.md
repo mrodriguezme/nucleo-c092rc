@@ -9,6 +9,7 @@ There's no real agenda, other than what I feel like playing with. No vendor code
 
 ### Proofs of life
 
-#### Independent LED blinky timing control with HD44780 control and user button handling (ffa70d6954815e2a4b5d2e17bb472889628ff791)
+#### Independent LED blinky timing control with HD44780 control and user button handling
 
+Commit: [ffa70d6](https://github.com/mrodriguezme/nucleo-c092rc/commit/ffa70d6954815e2a4b5d2e17bb472889628ff791)
 ![Demo 01](assets/demo_01.gif)
