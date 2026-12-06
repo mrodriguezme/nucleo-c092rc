@@ -6,3 +6,9 @@
 
 This is just my personal playground for the [NUCLEO-C092RC](https://www.st.com/en/evaluation-tools/nucleo-c092rc.html).
 There's no real agenda, other than what I feel like playing with. No vendor code is used.
+
+### Proofs of life
+
+#### Independent LED blinky timing control with HD44780 control and user button handling
+
+![Demo 01](assets/demo_01.gif)
