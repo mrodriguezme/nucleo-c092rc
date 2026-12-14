@@ -14,7 +14,7 @@ into the inner workings of STM32.
 > affect your ability to get support from vendors. Even though I personally believe you're better off without vendor
 > code and tooling for a variety of reasons (and even _that_ isn't true for every situation), in a professional setting
 > you are probably going to come away burned. Unless you have solid, justifiable reasoning with verifiable evidence that
-> you absolutely must do this, only one word applies otherwise: DON'T.
+> you absolutely must do this, only one word applies here: DON'T.
 
 ### Architecture (high to low level, in order)
 
