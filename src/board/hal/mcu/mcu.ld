@@ -17,10 +17,7 @@
  * OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
-__flash      = 0x08000000;
-__flash_size = 256K;
-__ram        = 0x20000000;
-__ram_size   = 30K;
-__stack_size = 256; /* bytes */
-
-INCLUDE picolibc.ld
+__mcu_flash      = 0x08000000;
+__mcu_flash_size = 256K;
+__mcu_ram        = 0x20000000;
+__mcu_ram_size   = 30K;

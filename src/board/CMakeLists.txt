@@ -60,8 +60,10 @@ target_sources(
 
 set_target_properties(
 	board PROPERTIES
-	INTERFACE_LINK_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/hal/board.ld"
+	INTERFACE_LINK_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/board.ld"
 )
 
+target_link_directories(board INTERFACE hal/mcu)
 target_link_libraries(board INTERFACE drivers)
-toolchain_target_linker_script_set(board "${CMAKE_CURRENT_SOURCE_DIR}/hal/board.ld")
+
+toolchain_target_linker_script_set(board "${CMAKE_CURRENT_SOURCE_DIR}/board.ld")

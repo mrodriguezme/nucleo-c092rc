@@ -726,6 +726,8 @@ constexpr uint32_t USART_CR2_DIS_NSS = 1 << 3;
  */
 constexpr uint32_t USART_CR2_SLVEN = 1 << 0;
 
+/** @} */
+
 /** @defgroup usart_cr3 STM32C092RC USART_CR3 register layout
  *  Register layout for USART_CR3
  *  @see \rm0490{806,810}
@@ -1091,82 +1093,760 @@ constexpr uint32_t USART_CR3_IREN = 1 << 1;
  */
 constexpr uint32_t USART_CR3_EIE = 1 << 0;
 
-// ----------------------------------------------------------------------------------------
-// USART baud rate register (USART_BRR) register layout
-// ----------------------------------------------------------------------------------------
+/** @} */
+
+/** @defgroup usart_brr STM32C092RC USART baud rate register (USART_BRR) settings
+ *  Settings for the BRR bitfield of the USART_BRR register layout.
+ *  @{
+ */
+
+/**
+ * @brief USART baud rate
+ *
+ * BRR[15:4]
+ *   - BRR[15:4] = USARTDIV[15:4]
+ *
+ * BRR[3:0]
+ *   - When OVER8 = 0, BRR[3:0] = USARTDIV[3:0].
+ *   - When OVER8 = 1:
+ *      BRR[2:0] = USARTDIV[3:0] shifted 1 bit to the right.
+ *      BRR[3] must be kept cleared.
+ *
+ * @warning This register can only be written when the USART is disabled (UE = 0). It may be automatically updated by
+ *          hardware in auto baud rate detection mode.
+ */
 constexpr uint32_t USART_BRR_BRR = GENMASK32(15, 0);
 
-// ----------------------------------------------------------------------------------------
-// USART guard time and prescaler register (USART_GTPR) register layout
-// ----------------------------------------------------------------------------------------
-constexpr uint32_t USART_GTPR_GT  = GENMASK32(15, 8);
+/** @} */
+
+/** @defgroup usart_gtpr STM32C092RC USART_GTPR register layout
+ *  Register layout for USART_GTPR
+ *  @see \rm0490{810,811}
+ *  @{
+ */
+
+/**
+ * @brief Guard time value
+ *
+ * This bitfield is used to program the Guard time value in terms of number of baud clock periods.
+ * This is used in smartcard mode. The Transmission Complete flag is set after this guard time value.
+ * This bitfield can only be written when the USART is disabled (UE = 0).
+ *
+ * @warning If smartcard mode is not supported, this bit is reserved and must be kept at reset value. Refer to
+ *          \rm0490{745}.
+ */
+constexpr uint32_t USART_GTPR_GT = GENMASK32(15, 8);
+
+/**
+ * @brief Prescaler value
+ *
+ * In IrDA low-power and normal IrDA mode:
+ *   - PSC[7:0] = IrDA normal and low-power baud rate
+ *   - PSC[7:0] is used to program the prescaler for dividing the USART source clock to achieve the low-power frequency:
+ *     the source clock is divided by the value given in the register (8 significant bits):
+ *
+ * In smartcard mode:
+ *   - PSC[4:0] = Prescaler value
+ *   - PSC[4:0] is used to program the prescaler for dividing the USART source clock to provide the smartcard clock. The
+ *     value given in the register (5 significant bits) is multiplied by 2 to give the division factor of the source
+ *     clock frequency:
+ *
+ * - 00000: Reserved - do not program this value
+ * - 00001: Divides the source clock by 1 (IrDA mode) / by 2 (smartcard mode)
+ * - 00010: Divides the source clock by 2 (IrDA mode) / by 4 (smartcard mode)
+ * - 00011: Divides the source clock by 3 (IrDA mode) / by 6 (smartcard mode)
+ * - ...
+ * - 11111: Divides the source clock by 31 (IrDA mode) / by 62 (smartcard mode)
+ * - 0010 0000: Divides the source clock by 32 (IrDA mode)
+ * - ...
+ * - 1111 1111: Divides the source clock by 255 (IrDA mode)
+ *
+ * @warning This bitfield can only be written when the USART is disabled (UE = 0).
+ * @warning Bits [7:5] must be kept cleared if smartcard mode is used.
+ * @note    This bitfield is reserved and forced by hardware to ‘0’ when the smartcard and IrDA modes are not supported.
+ *          Refer to \rm0490{811}.
+ */
 constexpr uint32_t USART_GTPR_PSC = GENMASK32(7, 0);
 
-// ----------------------------------------------------------------------------------------
-// USART receiver timeout register (USART_RTOR) register layout
-// ----------------------------------------------------------------------------------------
-constexpr uint32_t USART_RTOR_BLEN = GENMASK32(31, 24);
-constexpr uint32_t USART_RTOR_RTO  = GENMASK32(23, 0);
+/** @} */
 
-// ----------------------------------------------------------------------------------------
-// USART request register (USART_RQR) register layout
-// ----------------------------------------------------------------------------------------
+/** @defgroup usart_rtor STM32C092RC USART receiver timeout register (USART_RTOR) settings
+ *  Register layout for USART_RTOR
+ *  @see \rm0490{811,812}
+ *  @note RTOR can be written on-the-fly. If the new value is lower than or equal to the counter, the RTOF flag is set.
+ *  @warning This register is reserved and forced by hardware to "0x00000000" when the Receiver timeout feature is not
+ *           supported. Refer to \rm0490{745}.
+ *  @{
+ */
+
+/**
+ * @brief Block length
+ *
+ * This bitfield gives the Block length in smartcard T = 1 Reception. Its value equals the number of information
+ * characters + the length of the Epilogue Field (1-LEC/2-CRC) - 1.
+ *
+ * Examples:
+ *  - BLEN = 0: 0 information characters + LEC
+ *  - BLEN = 1: 0 information characters + CRC
+ *  - BLEN = 255: 254 information characters + CRC (total 256 characters))
+ *
+ * In smartcard mode, the Block length counter is reset when TXE = 0 (TXFE = 0 in case FIFO mode is enabled).
+ *
+ * This bitfield can be used also in other modes. In this case, the Block length counter is reset when RE = 0 (receiver
+ * disabled) and/or when the EOBCF bit is written to 1.
+ *
+ * @note This value can be programmed after the start of the block reception (using the data from the LEN character in
+ *       the Prologue Field). It must be programmed only once per received block.
+ */
+constexpr uint32_t USART_RTOR_BLEN = GENMASK32(31, 24);
+
+/**
+ * @brief Receiver timeout value
+ *
+ * This bitfield gives the Receiver timeout value in terms of number of bits during which there is no activity on the RX
+ * line.
+ *
+ * In standard mode, the RTOF flag is set if, after the last received character, no new start bit is detected for more
+ * than the RTO value.
+ *
+ * In smartcard mode, this value is used to implement the CWT and BWT. See smartcard chapter for more details. In the
+ * standard, the CWT/BWT measurement is done starting from the start bit of the last received character.
+ *
+ * @warning This value must only be programmed once per received character.
+ */
+constexpr uint32_t USART_RTOR_RTO = GENMASK32(23, 0);
+
+/** @} */
+
+/** @defgroup usart_rqr STM32C092RC USART request register (USART_RQR) layout
+ *  Register layout for `USART_RQR`.
+ *  @see \rm0490{812,813}
+ *  @{
+ */
+
+/**
+ * @brief Transmit data flush request
+ *
+ * When FIFO mode is disabled, writing '1' to this bit sets the TXE flag. This enables to discard the transmit data.
+ * This bit must be used only in smartcard mode, when data have not been sent due to errors (NACK) and the FE flag is
+ * active in the USART_ISR register.
+ *
+ * When FIFO is enabled, TXFRQ bit is set to flush the whole FIFO. This sets the TXFE flag (Transmit FIFO empty, bit 23
+ * in the USART_ISR register). Flushing the Transmit FIFO is supported in both UART and smartcard modes.
+ *
+ * @note In FIFO mode, the TXFNF flag is reset during the flush request until TxFIFO is empty in order to ensure that no
+ *       data are written in the data register
+ *
+ * @warning If the USART does not support smartcard mode, this bit is reserved and must be kept at reset value.
+ */
 constexpr uint32_t USART_RQR_TXFRQ = 1 << 4;
+
+/**
+ * @brief Receive data flush request
+ *
+ * Writing 1 to this bit empties the entire receive FIFO i.e. clears the bit RXFNE.
+ * This enables to discard the received data without reading them, and avoid an overrun condition.
+ */
 constexpr uint32_t USART_RQR_RXFRQ = 1 << 3;
-constexpr uint32_t USART_RQR_MMRQ  = 1 << 2;
+
+/**
+ * @brief Mute mode request
+ *
+ * Writing 1 to this bit puts the USART in mute mode and resets the RWU flag.
+ */
+constexpr uint32_t USART_RQR_MMRQ = 1 << 2;
+
+/**
+ * @brief Send break request
+ *
+ * Writing 1 to this bit sets the SBKF flag and request to send a BREAK on the line, as soon as the transmit machine is
+ * available.
+ *
+ * @warning When the application needs to send the break character following all previously inserted data, including the
+ *          ones not yet transmitted, the software should wait for the TXE flag assertion before setting the SBKRQ bit.
+ */
 constexpr uint32_t USART_RQR_SBKRQ = 1 << 1;
+
+/**
+ * @brief Auto baud rate request
+ *
+ * Writing 1 to this bit resets the ABRF and ABRE flags in the USART_ISR and requests an automatic baud rate measurement
+ * on the next received data frame.
+ *
+ * @note If the USART does not support the auto baud rate feature, this bit is reserved and must be kept at reset value.
+ *       Refer to \rm0490{745}.
+ */
 constexpr uint32_t USART_RQR_ABRRQ = 1 << 0;
 
-// ----------------------------------------------------------------------------------------
-// USART interrupt and status register (USART_ISR) register layout
-// ----------------------------------------------------------------------------------------
-constexpr uint32_t USART_ISR_TXFT  = 1 << 27;
-constexpr uint32_t USART_ISR_RXFT  = 1 << 26;
-constexpr uint32_t USART_ISR_TCBGT = 1 << 25;
-constexpr uint32_t USART_ISR_RXFF  = 1 << 24;
-constexpr uint32_t USART_ISR_TXFE  = 1 << 23;
-constexpr uint32_t USART_ISR_REACK = 1 << 22;
-constexpr uint32_t USART_ISR_TEACK = 1 << 21;
-constexpr uint32_t USART_ISR_WUF   = 1 << 20;
-constexpr uint32_t USART_ISR_RWU   = 1 << 19;
-constexpr uint32_t USART_ISR_SBKF  = 1 << 18;
-constexpr uint32_t USART_ISR_CMF   = 1 << 17;
-constexpr uint32_t USART_ISR_BUSY  = 1 << 16;
-constexpr uint32_t USART_ISR_ABRF  = 1 << 15;
-constexpr uint32_t USART_ISR_ABRE  = 1 << 14;
-constexpr uint32_t USART_ISR_UDR   = 1 << 13;
-constexpr uint32_t USART_ISR_EOBF  = 1 << 12;
-constexpr uint32_t USART_ISR_RTOF  = 1 << 11;
-constexpr uint32_t USART_ISR_CTS   = 1 << 10;
-constexpr uint32_t USART_ISR_CTSIF = 1 << 9;
-constexpr uint32_t USART_ISR_LBDF  = 1 << 8;
-constexpr uint32_t USART_ISR_TXFNF = 1 << 7;
-constexpr uint32_t USART_ISR_TC	   = 1 << 6;
-constexpr uint32_t USART_ISR_RXFNE = 1 << 5;
-constexpr uint32_t USART_ISR_IDLE  = 1 << 4;
-constexpr uint32_t USART_ISR_ORE   = 1 << 3;
-constexpr uint32_t USART_ISR_NE	   = 1 << 2;
-constexpr uint32_t USART_ISR_FE	   = 1 << 1;
-constexpr uint32_t USART_ISR_PE	   = 1 << 0;
+/** @} */
 
-// ----------------------------------------------------------------------------------------
-// USART interrupt flag clear register (USART_ICR) register layout
-// ----------------------------------------------------------------------------------------
-constexpr uint32_t USART_ICR_WUCF    = 1 << 20;
-constexpr uint32_t USART_ICR_CMCF    = 1 << 17;
-constexpr uint32_t USART_ICR_UDRCF   = 1 << 13;
-constexpr uint32_t USART_ICR_EOBCF   = 1 << 12;
-constexpr uint32_t USART_ICR_RTOCF   = 1 << 11;
-constexpr uint32_t USART_ICR_CTSCF   = 1 << 9;
-constexpr uint32_t USART_ICR_LBDCF   = 1 << 8;
+/** @defgroup usart_isr STM32C092RC USART interrupt and status register (USART_ISR)
+ *  Register layout for `USART_ISR`.
+ *  @see \rm0490{813,819}
+ *  @{
+ */
+
+/**
+ * @brief TXFIFO threshold flag
+ *
+ * This bit is set by hardware when the TXFIFO reaches the threshold programmed in TXFTCFG of USART_CR3 register i.e.
+ * the TXFIFO contains TXFTCFG empty locations. An interrupt is generated if the TXFTIE bit = 1 (bit 31) in the
+ * USART_CR3 register.
+ *
+ * - 0: TXFIFO does not reach the programmed threshold.
+ * - 1: TXFIFO reached the programmed threshold
+ */
+constexpr uint32_t USART_ISR_TXFT = 1 << 27;
+
+/**
+ * @brief RXFIFO threshold flag
+ *
+ * This bit is set by hardware when the threshold programmed in RXFTCFG in USART_CR3 register is reached. This means
+ * that there are (RXFTCFG - 1) data in the Receive FIFO and one data in the USART_RDR register. An interrupt is
+ * generated if the RXFTIE bit = 1 (bit 27) in the USART_CR3 register.
+ *
+ * - 0: Receive FIFO does not reach the programmed threshold.
+ * - 1: Receive FIFO reached the programmed threshold.
+ *
+ * @note When the RXFTCFG threshold is configured to ‘101’, RXFT flag is set if 16 data are available i.e. 15 data in
+ *       the RXFIFO and 1 data in the USART_RDR. Consequently, the 17th received data does not cause an overrun error.
+ *       The overrun error occurs after receiving the 18th data.
+ */
+constexpr uint32_t USART_ISR_RXFT = 1 << 26;
+
+/**
+ * @brief Transmission complete before guard time flag
+ *
+ * This bit is set when the last data written in the USART_TDR has been transmitted correctly out of the shift register.
+ *
+ * It is set by hardware in smartcard mode, if the transmission of a frame containing data is complete and if the
+ * smartcard did not send back any NACK. An interrupt is generated if TCBGTIE = 1 in the USART_CR3 register.
+ *
+ * This bit is cleared by software, by writing 1 to the TCBGTCF in the USART_ICR register or by a write to the USART_TDR
+ * register.
+ *
+ * - 0: Transmission is not complete or transmission is complete unsuccessfully (i.e. a NACK is received from the card)
+ * - 1: Transmission is complete successfully (before Guard time completion and there is no NACK from the smart card).
+ *
+ * @note If the USART does not support the smartcard mode, this bit is reserved and kept at reset value. If the USART
+ *       supports the smartcard mode and the smartcard mode is enabled, the TCBGT reset value is '1'. Refer to
+ *       \rm0490{745}.
+ */
+constexpr uint32_t USART_ISR_TCBGT = 1 << 25;
+
+/**
+ * @brief RXFIFO full
+ *
+ * This bit is set by hardware when the number of received data corresponds to RXFIFO size + 1 (RXFIFO full + 1 data in
+ * the USART_RDR register.
+ *
+ * An interrupt is generated if the RXFFIE bit = 1 in the USART_CR1 register.
+ *
+ * - 0: RXFIFO not full.
+ * - 1: RXFIFO Full.
+ */
+constexpr uint32_t USART_ISR_RXFF = 1 << 24;
+
+/**
+ * @brief TXFIFO empty
+ *
+ * This bit is set by hardware when TXFIFO is empty. When the TXFIFO contains at least one data, this flag is cleared.
+ * The TXFE flag can also be set by writing 1 to the bit TXFRQ (bit 4) in the USART_RQR register.
+ *
+ * An interrupt is generated if the TXFEIE bit = 1 (bit 30) in the USART_CR1 register.
+ *
+ * - 0: TXFIFO not empty.
+ * - 1: TXFIFO empty.
+ */
+constexpr uint32_t USART_ISR_TXFE = 1 << 23;
+
+/**
+ * @brief Receive enable acknowledge flag
+ *
+ * This bit is set/reset by hardware, when the Receive Enable value is taken into account by the USART.
+ * It can be used to verify that the USART is ready for reception before entering low-power mode.
+ *
+ * @warning If the USART does not support the wake-up from Stop feature, this bit is reserved and kept at reset value.
+ *          Refer to \rm0490{745}.
+ */
+constexpr uint32_t USART_ISR_REACK = 1 << 22;
+
+/**
+ * @brief Transmit enable acknowledge flag
+ *
+ * This bit is set/reset by hardware, when the Transmit Enable value is taken into account by the USART.
+ *
+ * It can be used when an idle frame request is generated by writing TE = 0, followed by TE = 1 in the USART_CR1
+ * register, in order to respect the TE = 0 minimum period.
+ */
+constexpr uint32_t USART_ISR_TEACK = 1 << 21;
+
+/**
+ * @brief Wake-up from low-power mode flag
+ *
+ * This bit is set by hardware, when a wake-up event is detected. The event is defined by the WUS bitfield. It is
+ * cleared by software, writing a 1 to the WUCF in the USART_ICR register.
+ *
+ * An interrupt is generated if WUFIE = 1 in the USART_CR3 register.
+ *
+ * @note When UESM is cleared, WUF flag is also cleared.
+ *
+ * @warning If the USART does not support the wake-up from Stop feature, this bit is reserved and kept at reset value.
+ *          Refer to \rm0490{745}.
+ */
+constexpr uint32_t USART_ISR_WUF = 1 << 20;
+
+/**
+ * @brief Receiver wake-up from mute mode
+ *
+ * This bit indicates if the USART is in mute mode. It is cleared/set by hardware when a wake-up/mute sequence is
+ * recognized. The mute mode control sequence (address or IDLE) is selected by the WAKE bit in the USART_CR1 register.
+ *
+ * When wake-up on IDLE mode is selected, this bit can only be set by software, writing 1 to the MMRQ bit in the
+ * USART_RQR register.
+ *
+ * - 0: Receiver in active mode
+ * - 1: Receiver in mute mode
+ *
+ * @note If the USART does not support the wake-up from Stop feature, this bit is reserved and kept at reset value.
+ *       Refer to \rm0490{745}.
+ */
+constexpr uint32_t USART_ISR_RWU = 1 << 19;
+
+/**
+ * @brief Send break flag
+ *
+ * This bit indicates that a send break character was requested. It is set by software, by writing 1 to the SBKRQ bit in
+ * the USART_CR3 register. It is automatically reset by hardware during the stop bit of break transmission.
+ *
+ * - 0: Break character transmitted
+ * - 1: Break character requested by setting SBKRQ bit in USART_RQR register
+ */
+constexpr uint32_t USART_ISR_SBKF = 1 << 18;
+
+/**
+ * @brief Character match flag
+ *
+ * This bit is set by hardware, when a the character defined by ADD[7:0] is received. It is cleared by software, writing
+ * 1 to the CMCF in the USART_ICR register.
+ *
+ * An interrupt is generated if CMIE = 1in the USART_CR1 register.
+ *
+ * - 0: No Character match detected
+ * - 1: Character Match detected
+ */
+constexpr uint32_t USART_ISR_CMF = 1 << 17;
+
+/**
+ * @brief Busy flag
+ *
+ * This bit is set and reset by hardware. It is active when a communication is ongoing on the RX line (successful start
+ * bit detected). It is reset at the end of the reception (successful or not).
+ *
+ * - 0: USART is idle (no reception)
+ * - 1: Reception on going
+ */
+constexpr uint32_t USART_ISR_BUSY = 1 << 16;
+
+/**
+ * @brief Auto baud rate flag
+ *
+ * This bit is set by hardware when the automatic baud rate has been set (RXFNE is also set, generating an interrupt if
+ * RXFNEIE = 1) or when the auto baud rate operation was completed without success (ABRE = 1) (ABRE, RXFNE and FE are
+ * also set in this case)
+ *
+ * It is cleared by software, in order to request a new auto baud rate detection, by writing 1 to the ABRRQ in the
+ * USART_RQR register.
+ *
+ * @warning If the USART does not support the auto baud rate feature, this bit is reserved and kept at reset value.
+ */
+constexpr uint32_t USART_ISR_ABRF = 1 << 15;
+
+/**
+ * @brief Auto baud rate error
+ *
+ * This bit is set by hardware if the baud rate measurement failed (baud rate out of range or character comparison
+ * failed)
+ *
+ * It is cleared by software, by writing 1 to the ABRRQ bit in the USART_RQR register.
+ *
+ * @note If the USART does not support the auto baud rate feature, this bit is reserved and kept at reset value.
+ */
+constexpr uint32_t USART_ISR_ABRE = 1 << 14;
+
+/**
+ * @brief SPI slave underrun error flag
+ *
+ * In slave transmission mode, this flag is set when the first clock pulse for data transmission appears while the
+ * software has not yet loaded any value into USART_TDR. This flag is reset by setting UDRCF bit in the USART_ICR
+ * register.
+ *
+ * - 0: No underrun error
+ * - 1: underrun error
+ *
+ * @note If the USART does not support the SPI slave mode, this bit is reserved and kept at reset value. Refer to
+ *       \rm0490{745}.
+ */
+constexpr uint32_t USART_ISR_UDR = 1 << 13;
+
+/**
+ * @brief End of block flag
+ *
+ * This bit is set by hardware when a complete block has been received (for example T = 1 smartcard mode). The detection
+ * is done when the number of received bytes (from the start of the block, including the prologue) is equal or greater
+ * than BLEN + 4.
+ *
+ * An interrupt is generated if the EOBIE = 1 in the USART_CR1 register.
+ *
+ * It is cleared by software, writing 1 to the EOBCF in the USART_ICR register.
+ *
+ * - 0: End of Block not reached
+ * - 1: End of Block (number of characters) reached
+ *
+ * @note If smartcard mode is not supported, this bit is reserved and kept at reset value. Refer to \rm0490{745}.
+ */
+constexpr uint32_t USART_ISR_EOBF = 1 << 12;
+
+/**
+ * @brief Receiver timeout
+ *
+ * This bit is set by hardware when the timeout value, programmed in the RTOR register has lapsed, without any
+ * communication. It is cleared by software, writing 1 to the RTOCF bit in the USART_ICR register.
+ *
+ * An interrupt is generated if RTOIE = 1 in the USART_CR2 register.
+ *
+ * In smartcard mode, the timeout corresponds to the CWT or BWT timings.
+ *
+ * - 0: Timeout value not reached
+ * - 1: Timeout value reached without any data reception
+ *
+ * @note If a time equal to the value programmed in RTOR register separates 2 characters, RTOF is not set. If this time
+ *       exceeds this value + 2 sample times (2/16 or 2/8, depending on the oversampling method), RTOF flag is set.
+ *
+ * @note The counter counts even if RE = 0 but RTOF is set only when RE = 1. If the timeout has already elapsed when RE
+ *       is set, then RTOF is set.
+ *
+ * @warning If the USART does not support the Receiver timeout feature, this bit is reserved and kept at reset value.
+ */
+constexpr uint32_t USART_ISR_RTOF = 1 << 11;
+
+/**
+ * @brief CTS flag
+ *
+ * This bit is set/reset by hardware. It is an inverted copy of the status of the CTS input pin.
+ *
+ * - 0: CTS line set
+ * - 1: CTS line reset
+ *
+ * @warning If the hardware flow control feature is not supported, this bit is reserved and kept at reset value.
+ */
+constexpr uint32_t USART_ISR_CTS = 1 << 10;
+
+/**
+ * @brief CTS interrupt flag
+ *
+ * This bit is set by hardware when the CTS input toggles, if the CTSE bit is set. It is cleared by software, by writing
+ * 1 to the CTSCF bit in the USART_ICR register.
+ *
+ * An interrupt is generated if CTSIE = 1 in the USART_CR3 register.
+ *
+ * - 0: No change occurred on the CTS status line
+ * - 1: A change occurred on the CTS status line
+ *
+ * @warning If the hardware flow control feature is not supported, this bit is reserved and kept at reset value.
+ */
+constexpr uint32_t USART_ISR_CTSIF = 1 << 9;
+
+/**
+ * @brief LIN break detection flag
+ *
+ * This bit is set by hardware when the LIN break is detected. It is cleared by software, by writing 1 to the LBDCF in
+ * the USART_ICR.
+ *
+ * An interrupt is generated if LBDIE = 1 in the USART_CR2 register.
+ *
+ * - 0: LIN Break not detected
+ * - 1: LIN break detected
+ *
+ * @warning If the USART does not support LIN mode, this bit is reserved and kept at reset value. Refer to \rm0490{745}.
+ */
+constexpr uint32_t USART_ISR_LBDF = 1 << 8;
+
+/**
+ * @brief TXFIFO not full
+ *
+ * TXFNF is set by hardware when TXFIFO is not full meaning that data can be written in the USART_TDR. Every write
+ * operation to the USART_TDR places the data in the TXFIFO.
+ *
+ * This flag remains set until the TXFIFO is full. When the TXFIFO is full, this flag is cleared indicating that data
+ * can not be written into the USART_TDR.
+ *
+ * An interrupt is generated if the TXFNFIE bit =1 in the USART_CR1 register.
+ *
+ * - 0: Transmit FIFO is full
+ * - 1: Transmit FIFO is not full
+ *
+ * @note The TXFNF is kept reset during the flush request until TXFIFO is empty. After sending the flush request (by
+ *       setting TXFRQ bit), the flag TXFNF should be checked prior to writing in TXFIFO (TXFNF and TXFE are set at the
+ *       same time).
+ *
+ * @note This bit is used during single buffer transmission.
+ */
+constexpr uint32_t USART_ISR_TXFNF = 1 << 7;
+
+/**
+ * @brief Transmission complete
+ *
+ * This bit indicates that the last data written in the USART_TDR has been transmitted out of the shift register.
+ * It is set by hardware when the transmission of a frame containing data is complete and when TXFE is set.
+ *
+ * An interrupt is generated if TCIE = 1 in the USART_CR1 register.
+ *
+ * TC bit is is cleared by software, by writing 1 to the TCCF in the USART_ICR register or by a write to the USART_TDR
+ * register.
+ *
+ * - 0: Transmission is not complete
+ * - 1: Transmission is complete
+ *
+ * @note If TE bit is reset and no transmission is on going, the TC bit is immediately set.
+ */
+constexpr uint32_t USART_ISR_TC = 1 << 6;
+
+/**
+ * @brief RXFIFO not empty
+ *
+ * RXFNE bit is set by hardware when the RXFIFO is not empty, meaning that data can be read from the USART_RDR register.
+ * Every read operation from the USART_RDR frees a location in the RXFIFO.
+ *
+ * RXFNE is cleared when the RXFIFO is empty. The RXFNE flag can also be cleared by writing 1 to the RXFRQ in the
+ * USART_RQR register.
+ *
+ * An interrupt is generated if RXFNEIE = 1 in the USART_CR1 register.
+ *
+ * - 0: Data is not received
+ * - 1: Received data is ready to be read.
+ */
+constexpr uint32_t USART_ISR_RXFNE = 1 << 5;
+
+/**
+ * @brief Idle line detected
+ *
+ * This bit is set by hardware when an Idle Line is detected. An interrupt is generated if IDLEIE = 1 in the USART_CR1
+ * register. It is cleared by software, writing 1 to the IDLECF in the USART_ICR register.
+ *
+ * - 0: No Idle line is detected
+ * - 1: Idle line is detected
+ *
+ * @note The IDLE bit is not set again until the RXFNE bit has been set (i.e. a new idle line occurs).
+ * @note If mute mode is enabled (MME = 1), IDLE is set if the USART is not mute (RWU = 0), whatever the mute mode
+ *       selected by the WAKE bit. If RWU = 1, IDLE is not set.
+ */
+constexpr uint32_t USART_ISR_IDLE = 1 << 4;
+
+/**
+ * @brief Overrun error
+ *
+ * This bit is set by hardware when the data currently being received in the shift register is ready to be transferred
+ * into the USART_RDR register while RXFF = 1. It is cleared by a software, writing 1 to the ORECF, in the USART_ICR
+ * register.
+ *
+ * An interrupt is generated if RXFNEIE = 1 in the USART_CR1 register, or EIE = 1 in the USART_CR3 register.
+ *
+ * - 0: No overrun error
+ * - 1: Overrun error is detected
+ *
+ * @note When this bit is set, the USART_RDR register content is not lost but the shift register is overwritten. An
+ *       interrupt is generated if the ORE flag is set during multi buffer communication if the EIE bit is set.
+ *
+ * @note This bit is permanently forced to 0 (no overrun detection) when the bit OVRDIS is set in the USART_CR3
+ *       register.
+ */
+constexpr uint32_t USART_ISR_ORE = 1 << 3;
+
+/**
+ * @brief Noise detection flag
+ *
+ * This bit is set by hardware when noise is detected on a received frame. It is cleared by software, writing 1 to the
+ * NECF bit in the USART_ICR register.
+ *
+ * - 0: No noise is detected
+ * - 1: Noise is detected
+ *
+ * @note This bit does not generate an interrupt as it appears at the same time as the RXFNE bit which itself generates
+ *       an interrupt. An interrupt is generated when the NE flag is set during multi buffer communication if the EIE
+ *       bit is set.
+ *
+ * @note When the line is noise-free, the NE flag can be disabled by programming the ONEBIT bit to 1 to increase the
+ *       USART tolerance to deviations (Refer to \rm0490{763}).
+ *
+ * @note This error is associated with the character in the USART_RDR.
+ */
+constexpr uint32_t USART_ISR_NE = 1 << 2;
+
+/**
+ * @brief Framing error
+ *
+ * This bit is set by hardware when a de-synchronization, excessive noise or a break character is detected. It is
+ * cleared by software, writing 1 to the FECF bit in the USART_ICR register.
+ *
+ * When transmitting data in smartcard mode, this bit is set when the maximum number of transmit attempts is reached
+ * without success (the card NACKs the data frame).
+ *
+ * An interrupt is generated if EIE = 1 in the USART_CR3 register.
+ *
+ * - 0: No Framing error is detected
+ * -1: Framing error or break character is detected
+ *
+ * @note This error is associated with the character in the USART_RDR.
+ */
+constexpr uint32_t USART_ISR_FE = 1 << 1;
+
+/**
+ * @brief Parity error
+ *
+ * This bit is set by hardware when a parity error occurs in receiver mode. It is cleared by software, writing 1 to the
+ * PECF in the USART_ICR register.
+ *
+ * An interrupt is generated if PEIE = 1 in the USART_CR1 register.
+ *
+ * - 0: No parity error
+ * - 1: Parity error
+ *
+ * @note This error is associated with the character in the USART_RDR.
+ */
+constexpr uint32_t USART_ISR_PE = 1 << 0;
+
+/** @} */
+
+/** @defgroup usart_icr STM32C092RC USART interrupt flag clear register (USART_ICR)
+ *  Register layout for `USART_ICR`.
+ *  @see \rm0490{824,825}
+ *  @{
+ */
+
+/**
+ * @brief Wake-up from low-power mode clear flag
+ *
+ * Writing 1 to this bit clears the WUF flag in the USART_ISR register.
+ *
+ * @note If the USART does not support the wake-up from Stop feature, this bit is reserved and must be kept at reset
+ *       value. Refer to \rm0490{745}.
+ */
+constexpr uint32_t USART_ICR_WUCF = 1 << 20;
+
+/**
+ * @brief Character match clear flag
+ *
+ * Writing 1 to this bit clears the CMF flag in the USART_ISR register.
+ */
+constexpr uint32_t USART_ICR_CMCF = 1 << 17;
+
+/**
+ * @brief SPI slave underrun clear flag
+ *
+ * Writing 1 to this bit clears the UDRF flag in the USART_ISR register.
+ *
+ * @note If the USART does not support SPI slave mode, this bit is reserved and must be kept at reset value. Refer to
+ *       \rm0490{745}.
+ */
+constexpr uint32_t USART_ICR_UDRCF = 1 << 13;
+
+/**
+ * @brief End of block clear flag
+ *
+ * Writing 1 to this bit clears the EOBF flag in the USART_ISR register.
+ *
+ * @note If the USART does not support smartcard mode, this bit is reserved and must be kept at reset value. Refer to
+ *       \rm0490{745}.
+ */
+constexpr uint32_t USART_ICR_EOBCF = 1 << 12;
+
+/**
+ * @brief Receiver timeout clear flag
+ *
+ * Writing 1 to this bit clears the RTOF flag in the USART_ISR register.
+ *
+ * @note If the USART does not support the Receiver timeout feature, this bit is reserved and must be kept at reset
+ *       value. Refer to \rm0490{745}.
+ */
+constexpr uint32_t USART_ICR_RTOCF = 1 << 11;
+
+/**
+ * @brief CTS clear flag
+ *
+ * Writing 1 to this bit clears the CTSIF flag in the USART_ISR register.
+ *
+ * @note If the hardware flow control feature is not supported, this bit is reserved and must be kept at reset value.
+ *       Refer to \rm0490{745}.
+ */
+constexpr uint32_t USART_ICR_CTSCF = 1 << 9;
+
+/**
+ * @brief LIN break detection clear flag
+ *
+ * Writing 1 to this bit clears the LBDF flag in the USART_ISR register.
+ *
+ * @note If LIN mode is not supported, this bit is reserved and must be kept at reset value. Refer to \rm0490{745}.
+ */
+constexpr uint32_t USART_ICR_LBDCF = 1 << 8;
+
+/**
+ * @brief Transmission complete before Guard time clear flag
+ *
+ * Writing 1 to this bit clears the TCBGT flag in the USART_ISR register.
+ */
 constexpr uint32_t USART_ICR_TCBGTCF = 1 << 7;
-constexpr uint32_t USART_ICR_TCCF    = 1 << 6;
-constexpr uint32_t USART_ICR_TXFECF  = 1 << 5;
-constexpr uint32_t USART_ICR_IDLECF  = 1 << 4;
-constexpr uint32_t USART_ICR_ORECF   = 1 << 3;
-constexpr uint32_t USART_ICR_NECF    = 1 << 2;
-constexpr uint32_t USART_ICR_FECF    = 1 << 1;
-constexpr uint32_t USART_ICR_PECF    = 1 << 0;
+
+/**
+ * @brief Transmission complete clear flag
+ *
+ * Writing 1 to this bit clears the TC flag in the USART_ISR register.
+ */
+constexpr uint32_t USART_ICR_TCCF = 1 << 6;
+
+/**
+ * @brief TXFIFO empty clear flag
+ *
+ * Writing 1 to this bit clears the TXFE flag in the USART_ISR register.
+ */
+constexpr uint32_t USART_ICR_TXFECF = 1 << 5;
+
+/**
+ * @brief Idle line detected clear flag
+ *
+ * Writing 1 to this bit clears the IDLE flag in the USART_ISR register.
+ */
+constexpr uint32_t USART_ICR_IDLECF = 1 << 4;
+
+/**
+ * @brief Overrun error clear flag
+ *
+ * Writing 1 to this bit clears the ORE flag in the USART_ISR register.
+ */
+constexpr uint32_t USART_ICR_ORECF = 1 << 3;
+
+/**
+ * @brief Noise detected clear flag
+ *
+ * Writing 1 to this bit clears the NE flag in the USART_ISR register.
+ */
+constexpr uint32_t USART_ICR_NECF = 1 << 2;
+
+/**
+ * @brief Framing error clear flag
+ *
+ * Writing 1 to this bit clears the FE flag in the USART_ISR register.
+ */
+constexpr uint32_t USART_ICR_FECF = 1 << 1;
+
+/**
+ * @brief Parity error clear flag
+ *
+ * Writing 1 to this bit clears the PE flag in the USART_ISR register.
+ */
+constexpr uint32_t USART_ICR_PECF = 1 << 0;
+
+/** @} */
 
 // ----------------------------------------------------------------------------------------
 // USART receive data register (USART_RDR) register layout
