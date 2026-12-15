@@ -93,20 +93,12 @@ static void blinky_led_turn_off(enum board_led led_id)
 void board_led_blinky_start(enum board_led led_id)
 {
 	struct blinky_led *led = &blinky_cfg[led_id];
-
-	if (!led->timing.num_blinks)
-		return;
+	assert(led->timing.num_blinks > 0);
 
 	led->blinks_left = led->timing.num_blinks;
 	led->prev_ticks	 = board_ticks;
 
 	blinky_led_turn_on(led_id);
-}
-
-void board_led_blinky_stop(enum board_led led_id)
-{
-	led_ctrl_cfg[led_id].off();
-	memset(&blinky_cfg[led_id], 0, sizeof(blinky_cfg[led_id]));
 }
 
 void board_led_on(enum board_led led)
@@ -119,9 +111,7 @@ void board_led_on(enum board_led led)
 
 void board_led_off(enum board_led led)
 {
-	// Manual control is only allowed if blinky mode is disabled
-	assert(blinky_cfg[led].state == BLINKY_IDLE);
-
+	blinky_cfg[led].state = BLINKY_IDLE;
 	led_ctrl_cfg[led].off();
 }
 

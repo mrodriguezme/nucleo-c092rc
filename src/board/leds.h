@@ -41,9 +41,8 @@ struct board_led_blinky_timing {
 void board_led_on(enum board_led led);
 void board_led_off(enum board_led led);
 
-struct board_led_blinky_timing *board_led_blinky_timing_get(enum board_led led);
+[[nodiscard]] struct board_led_blinky_timing *board_led_blinky_timing_get(enum board_led led);
 void board_led_blinky_start(enum board_led led);
-void board_led_blinky_stop(enum board_led led);
 
 void board_leds_update();
 

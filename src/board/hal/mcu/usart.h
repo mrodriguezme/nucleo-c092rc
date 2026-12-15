@@ -51,46 +51,46 @@ constexpr uintptr_t USART1_BASE = 0x40013800;
  *  @{
  */
 
-/** @brief USART control register 1 (USART_CR1) */
+/** @brief USART control register 1 */
 #define USART_CR1(base)	  ((base) + 0x00)
 
-/** @brief USART control register 2 (USART_CR2) */
+/** @brief USART control register 2 */
 #define USART_CR2(base)	  ((base) + 0x04)
 
-/** @brief USART control register 3 (USART_CR3) */
+/** @brief USART control register 3 */
 #define USART_CR3(base)	  ((base) + 0x08)
 
-/** @brief USART baud rate register (USART_BRR) */
+/** @brief USART baud rate register */
 #define USART_BRR(base)	  ((base) + 0x0C)
 
-/** @brief USART guard time and prescaler register (USART_GTPR) */
+/** @brief USART guard time and prescaler register*/
 #define USART_GTPR(base)  ((base) + 0x10)
 
-/** @brief USART receiver timeout register (USART_RTOR) */
+/** @brief USART receiver timeout register */
 #define USART_RTOR(base)  ((base) + 0x14)
 
-/** @brief USART request register (USART_RQR) */
+/** @brief USART request register */
 #define USART_RQR(base)	  ((base) + 0x18)
 
-/** @brief USART interrupt and status register (USART_ISR) */
+/** @brief USART interrupt and status register */
 #define USART_ISR(base)	  ((base) + 0x1C)
 
-/** @brief USART interrupt flag clear register (USART_ICR) */
+/** @brief USART interrupt flag clear register */
 #define USART_ICR(base)	  ((base) + 0x20)
 
-/** @brief USART receive data register (USART_RDR) */
+/** @brief USART receive data register */
 #define USART_RDR(base)	  ((base) + 0x24)
 
-/** @brief USART transmit data register (USART_TDR) */
+/** @brief USART transmit data register */
 #define USART_TDR(base)	  ((base) + 0x28)
 
-/** @brief USART prescaler register (USART_PRESC) */
+/** @brief USART prescaler register */
 #define USART_PRESC(base) ((base) + 0x2C)
 
 /** @} */
 
 /** @defgroup usart_cr1 STM32C092RC USART_CR1 register layout
- *  Register layout for USART_CR1
+ *  Register layout for USART_CR1.
  *  @see \rm0490{795,798}
  *  @{
  */
@@ -99,8 +99,9 @@ constexpr uintptr_t USART1_BASE = 0x40013800;
  * @brief RXFIFO full interrupt enable
  *
  * This bit is set and cleared by software.
+ *
  * - 0: Interrupt inhibited
- * - 1: USART interrupt generated when RXFF = 1 in the USART_ISR register
+ * - 1: USART interrupt generated when RXFF = 1 in the @ref usart_isr.
  */
 constexpr uint32_t USART_CR1_RXFFIE = UINT32_C(1) << 31;
 
@@ -108,8 +109,9 @@ constexpr uint32_t USART_CR1_RXFFIE = UINT32_C(1) << 31;
  * @brief TXFIFO empty interrupt enable
  *
  * This bit is set and cleared by software.
+ *
  * - 0: Interrupt inhibited
- * - 1: USART interrupt generated when TXFE = 1 in the USART_ISR register
+ * - 1: USART interrupt generated when TXFE = 1 in the @ref usart_isr.
  */
 constexpr uint32_t USART_CR1_TXFEIE = 1 << 30;
 
@@ -117,26 +119,34 @@ constexpr uint32_t USART_CR1_TXFEIE = 1 << 30;
  * @brief FIFO mode enable
  *
  * This bit is set and cleared by software.
+ *
  * - 0: FIFO mode is disabled.
  * - 1: FIFO mode is enabled.
  *
  * @warning This bitfield can only be written when the USART is disabled (UE = 0).
+ *
  * @warning FIFO must not be enabled in IrDA and LIN modes.
- * @note FIFO mode can be used on standard UART communication, in SPI master/slave mode and in smartcard modes only.
+ *
+ * @note    FIFO mode can be used on standard UART communication, in SPI master/slave mode and in smartcard modes only.
+ *          It must not be enabled in IrDA and LIN modes.
  */
 constexpr uint32_t USART_CR1_FIFOEN = 1 << 29;
 
 /**
  * @brief Word length
  *
- * This bit must be used in conjunction with bit 12 (M0) to determine the word length. It is set or cleared by software.
+ * This bit must be used in conjunction with bit 12 (M0) to determine the word length; refer to @ref USART_CR1_M0.
+ *
+ * It is set or cleared by software.
+ *
  * - M[1:0] = '00': 1 start bit, 8 Data bits, `n` Stop bit
  * - M[1:0] = '01': 1 start bit, 9 Data bits, `n` Stop bit
  * - M[1:0] = ‘10’: 1 start bit, 7 Data bits, `n` Stop bit
  *
  * @warning This bit can only be written when the USART is disabled (UE = 0).
- * @note In 7-bits data length mode, the smartcard mode, LIN master mode and auto baud rate (0x7F and 0x55 frames
- *       detection) are not supported.
+ *
+ * @note    In 7-bits data length mode, the smartcard mode, LIN master mode and auto baud rate (0x7F and 0x55 frames
+ *          detection) are not supported.
  */
 constexpr uint32_t USART_CR1_M1 = 1 << 28;
 
@@ -144,11 +154,12 @@ constexpr uint32_t USART_CR1_M1 = 1 << 28;
  * @brief End-of-block interrupt enable
  *
  * This bit is set and cleared by software.
+ *
  * - 0: Interrupt inhibited
  * - 1: USART interrupt generated when the EOBF flag is set in the USART_ISR register
  *
  * @warning If the USART does not support smartcard mode, this bit is reserved and must be kept at reset value. Refer to
- * \rm0490{745}.
+ *          \rm0490{745}.
  */
 constexpr uint32_t USART_CR1_EOBIE = 1 << 27;
 
@@ -156,6 +167,7 @@ constexpr uint32_t USART_CR1_EOBIE = 1 << 27;
  * @brief Receiver timeout interrupt enable
  *
  * This bit is set and cleared by software.
+ *
  * - 0: Interrupt inhibited
  * - 1: USART interrupt generated when the RTOF bit is set in the USART_ISR register
  *
@@ -171,6 +183,7 @@ constexpr uint32_t USART_CR1_RTOIE = 1 << 26;
  * start bit. It is expressed in sample time units (1/8 or 1/16 bit time, depending on the oversampling rate).
  *
  * @warning This bitfield can only be written when the USART is disabled (UE = 0).
+ *
  * @warning If the Driver Enable feature is not supported, this bit is reserved and must be kept at reset value. Refer
  *          to \rm0490{745}.
  */
@@ -184,8 +197,10 @@ constexpr uint32_t USART_CR1_DEAT = GENMASK32(25, 21);
  * on the oversampling rate).
  *
  * @warning If the USART_TDR register is written during the DEDT time, the new data is transmitted only when the DEDT
- * and DEAT times have both elapsed.
+ *          and DEAT times have both elapsed.
+ *
  * @warning This bitfield can only be written when the USART is disabled (UE = 0).
+ *
  * @warning If the Driver Enable feature is not supported, this bit is reserved and must be kept at reset value. Refer
  *          to \rm0490{745}.
  */
@@ -198,7 +213,8 @@ constexpr uint32_t USART_CR1_DEDT = GENMASK32(20, 16);
  * - 1: Oversampling by 8
  *
  * @warning This bit can only be written when the USART is disabled (UE = 0).
- * @warning  In LIN, IrDA and smartcard modes, this bit must be kept cleared.
+ *
+ * @warning In LIN, IrDA and smartcard modes, this bit must be kept cleared.
  */
 constexpr uint32_t USART_CR1_OVER8 = 1 << 15;
 
@@ -206,8 +222,9 @@ constexpr uint32_t USART_CR1_OVER8 = 1 << 15;
  * @brief Character match interrupt enable
  *
  * This bit is set and cleared by software.
+ *
  * - 0: Interrupt inhibited
- * - 1: USART interrupt generated when the CMF bit is set in the USART_ISR register.
+ * - 1: USART interrupt generated when the CMF bit is set in the @ref usart_isr.
  */
 constexpr uint32_t USART_CR1_CMIE = 1 << 14;
 
@@ -225,8 +242,8 @@ constexpr uint32_t USART_CR1_MME = 1 << 13;
 /**
  * @brief Word length
  *
- * This bit is used in conjunction with bit 28 (M1) to determine the word length. It is set or cleared by software
- * (refer to bit 28 (M1)description).
+ * This bit is used in conjunction with bit 28 (M1) to determine the word length. It is set or cleared by software;
+ * refer to @ref USART_CR1_M1.
  *
  * @warning This bit can only be written when the USART is disabled (UE = 0).
  */
@@ -279,7 +296,7 @@ constexpr uint32_t USART_CR1_PS = 1 << 9;
  * This bit is set and cleared by software.
  *
  * - 0: Interrupt inhibited
- * - 1: USART interrupt generated whenever PE = 1 in the USART_ISR register
+ * - 1: USART interrupt generated whenever PE = 1 in the @ref usart_isr.
  */
 constexpr uint32_t USART_CR1_PEIE = 1 << 8;
 
@@ -289,7 +306,7 @@ constexpr uint32_t USART_CR1_PEIE = 1 << 8;
  * This bit is set and cleared by software.
  *
  * - 0: Interrupt inhibited
- * - 1: USART interrupt generated whenever TXFNF = 1 in the USART_ISR register
+ * - 1: USART interrupt generated whenever TXFNF = 1 in the @ref usart_isr.
  */
 constexpr uint32_t USART_CR1_TXFNFIE = 1 << 7;
 
@@ -299,7 +316,7 @@ constexpr uint32_t USART_CR1_TXFNFIE = 1 << 7;
  * This bit is set and cleared by software.
  *
  * - 0: Interrupt inhibited
- * - 1: USART interrupt generated whenever TC = 1 in the USART_ISR register
+ * - 1: USART interrupt generated whenever TC = 1 in the @ref usart_isr.
  */
 constexpr uint32_t USART_CR1_TCIE = 1 << 6;
 
@@ -309,7 +326,7 @@ constexpr uint32_t USART_CR1_TCIE = 1 << 6;
  * This bit is set and cleared by software.
  *
  * - 0: Interrupt inhibited
- * - 1: USART interrupt generated whenever ORE = 1 or RXFNE = 1 in the USART_ISR register
+ * - 1: USART interrupt generated whenever ORE = 1 or RXFNE = 1 in the @ref usart_isr.
  */
 constexpr uint32_t USART_CR1_RXFNEIE = 1 << 5;
 
@@ -319,7 +336,7 @@ constexpr uint32_t USART_CR1_RXFNEIE = 1 << 5;
  * This bit is set and cleared by software.
  *
  * - 0: Interrupt inhibited
- * - 1: USART interrupt generated whenever IDLE = 1 in the USART_ISR register
+ * - 1: USART interrupt generated whenever IDLE = 1 in the @ref usart_isr.
  */
 constexpr uint32_t USART_CR1_IDLEIE = 1 << 4;
 
@@ -334,6 +351,7 @@ constexpr uint32_t USART_CR1_IDLEIE = 1 << 4;
  * @note During transmission, a low pulse on the TE bit ('0' followed by '1') sends a preamble (idle line) after the
  *       current word, except in smartcard mode. In order to generate an idle character, the TE must not be immediately
  *       written to '1'. To ensure the required duration, the software can poll the TEACK bit in the USART_ISR register.
+ *
  * @note In smartcard mode, when TE is set, there is a 1 bit-time delay before the transmission starts.
  */
 constexpr uint32_t USART_CR1_TE = 1 << 3;
@@ -361,6 +379,7 @@ constexpr uint32_t USART_CR1_RE = 1 << 2;
  *
  * @note It is recommended to set the UESM bit just before entering low-power mode and clear it when exit from low-power
  *       mode.
+ *
  * @warning If the USART does not support the wake-up from Stop feature, this bit is reserved and must be kept at reset
  *          value. Refer to \rm0490{745}.
  */
@@ -378,7 +397,9 @@ constexpr uint32_t USART_CR1_UESM = 1 << 1;
  *
  * @note To enter low-power mode without generating errors on the line, the TE bit must be previously reset and the
  *       software must wait for the TC bit in the USART_ISR to be set before resetting the UE bit.
+ *
  * @note The DMA requests are also reset when UE = 0 so the DMA channel must be disabled before resetting the UE bit.
+ *
  * @note In smartcard mode, (SCEN = 1), the CK is always available when CLKEN = 1, regardless of the UE bit value.
  */
 constexpr uint32_t USART_CR1_UE = 1 << 0;
@@ -386,7 +407,7 @@ constexpr uint32_t USART_CR1_UE = 1 << 0;
 /** @} */
 
 /** @defgroup usart_cr2 STM32C092RC USART_CR2 register layout
- *  Register layout for USART_CR2
+ *  Register layout for USART_CR2.
  *  @see \rm0490{802,806}
  *  @{
  */
@@ -442,7 +463,9 @@ constexpr uint32_t USART_CR2_RTOEN = 1 << 23;
  * These bits are set and cleared by software.
  *
  * @warning This bitfield can only be written when ABREN = 0 or the USART is disabled (UE = 0).
+ *
  * @warning If DATAINV = 1 and/or MSBFIRST = 1 the patterns must be the same on the line, for example 0xAA for MSBFIRST)
+ *
  * @warning If the USART does not support the auto baud rate feature, this bit is reserved and must be kept at reset
  *          value. Refer to \rm0490{745}.
  */
@@ -599,8 +622,10 @@ constexpr uint32_t USART_CR2_STOP_BIT_ONE_POINT_FIVE = 0b11;
  * - 1: CK pin enabled
  *
  * @warning This bit can only be written when the USART is disabled (UE = 0).
+ *
  * @warning If neither synchronous mode nor smartcard mode is supported, this bit is reserved and must be kept at reset
  *          value. Refer to \rm0490{745}.
+ *
  * @warning In smartcard mode, in order to provide correctly the CK clock to the smartcard, the steps below must be
  *          respected:
  *          - UE = 0
@@ -621,8 +646,10 @@ constexpr uint32_t USART_CR2_CLKEN = 1 << 11;
  * - 1: Steady high value on CK pin outside transmission window
  *
  * @warning This bit can only be written when the USART is disabled (UE = 0).
+ *
  * @warning If synchronous mode is not supported, this bit is reserved and must be kept at reset value. Refer to
  *          \rm0490{745}.
+ *
  * @warning This bit should not be written while the transmitter is enabled.
  */
 constexpr uint32_t USART_CR2_CPOL = 1 << 10;
@@ -637,8 +664,10 @@ constexpr uint32_t USART_CR2_CPOL = 1 << 10;
  * - 1: The second clock transition is the first data capture edge
  *
  * @warning This bit can only be written when the USART is disabled (UE = 0).
+ *
  * @warning If synchronous mode is not supported, this bit is reserved and must be kept at reset value. Refer to
  *          \rm0490{745}.
+ *
  * @warning This bit should not be written while the transmitter is enabled.
  */
 constexpr uint32_t USART_CR2_CPHA = 1 << 9;
@@ -654,9 +683,12 @@ constexpr uint32_t USART_CR2_CPHA = 1 << 9;
  *
  * @warning The last bit is the 7th or 8th or 9th data bit transmitted depending on the 7 or 8 or 9 bit format selected
  *          by the M bit in the USART_CR1 register.
+ *
  * @warning This bit can only be written when the USART is disabled (UE = 0).
+ *
  * @warning If synchronous mode is not supported, this bit is reserved and must be kept at reset value. Refer to
  *          \rm0490{745}.
+ *
  * @warning This bit should not be written while the transmitter is enabled.
  */
 constexpr uint32_t USART_CR2_LBCL = 1 << 8;
@@ -682,6 +714,7 @@ constexpr uint32_t USART_CR2_LBDIE = 1 << 6;
  * - 1: 11-bit break detection
  *
  * @warning This bit can only be written when the USART is disabled (UE = 0).
+ *
  * @warning If LIN mode is not supported, this bit is reserved and must be kept at reset value. Refer to \rm0490{745}.
  */
 constexpr uint32_t USART_CR2_LBDL = 1 << 5;
@@ -694,7 +727,8 @@ constexpr uint32_t USART_CR2_LBDL = 1 << 5;
  * - 0: 4-bit address detection
  * - 1: 7-bit address detection (in 8-bit data mode)
  *
- * @warning This bit can only be written when the USART is disabled (UE = 0)
+ * @warning This bit can only be written when the USART is disabled (UE = 0).
+ *
  * @warning In 7-bit and 9-bit data modes, the address detection is done on 6-bit and 8-bit address (ADD[5:0] and
  *          ADD[7:0]) respectively.
  */
@@ -722,14 +756,14 @@ constexpr uint32_t USART_CR2_DIS_NSS = 1 << 3;
  * - 1: Slave mode enabled.
  *
  * @warning When SPI slave mode is not supported, this bit is reserved and must be kept at reset value. Refer to
- *          \rm0490{745}
+ *          \rm0490{745}.
  */
 constexpr uint32_t USART_CR2_SLVEN = 1 << 0;
 
 /** @} */
 
 /** @defgroup usart_cr3 STM32C092RC USART_CR3 register layout
- *  Register layout for USART_CR3
+ *  Register layout for USART_CR3.
  *  @see \rm0490{806,810}
  *  @{
  */
@@ -832,6 +866,7 @@ constexpr uint32_t USART_CR3_TXFTIE = 1 << 23;
  * - 1: USART interrupt generated whenever WUF = 1 in the USART_ISR register
  *
  * @warning WUFIE must be set before entering in low-power mode.
+ *
  * @warning If the USART does not support the wake-up from Stop feature, this bit is reserved and must be kept at reset
  *          value. Refer to \rm0490{745}.
  */
@@ -844,7 +879,9 @@ constexpr uint32_t USART_CR3_WUFIE = 1 << 22;
 
 /**
  * @brief This bitfield specifies the event which activates the WUF (wake-up from low-power mode flag).
+ *
  * @warning This bitfield can only be written when the USART is disabled (UE = 0).
+ *
  * @warning If the USART does not support the wake-up from Stop feature, this bit is reserved and must be kept at reset
  *          value. Refer to \rm0490{745}.
  */
@@ -873,6 +910,7 @@ constexpr uint32_t USART_CR3_WUS_RXNE_RXFNE = 0b11;
  * (RXNE/RXFNE and PE bits set).
  *
  * @warning This bitfield must be programmed only when the USART is disabled (UE = 0).
+ *
  * @warning When the USART is enabled (UE = 1), this bitfield may only be written to 0x0, in order to stop
             retransmission.
  *
@@ -891,6 +929,7 @@ constexpr uint32_t USART_CR3_SCARCNT = GENMASK32(19, 17);
  * - 1: DE signal is active low.
  *
  * @warning This bit can only be written when the USART is disabled (UE = 0).
+ *
  * @warning If the Driver Enable feature is not supported, this bit is reserved and must be kept at reset value. Refer
  *          to \rm0490{745}.
  */
@@ -905,6 +944,7 @@ constexpr uint32_t USART_CR3_DEP = 1 << 15;
  * - 1: DE function is enabled. The DE signal is output on the RTS pin.
  *
  * @warning This bit can only be written when the USART is disabled (UE = 0).
+ *
  * @warning If the Driver Enable feature is not supported, this bit is reserved and must be kept at reset value. Refer
  *          to \rm0490{745}.
  */
@@ -922,6 +962,7 @@ constexpr uint32_t USART_CR3_DEM = 1 << 14;
  *       request (DMAR = 0) or clear RXNE/RXFNE is case FIFO mode is enabled) before clearing the error flag.
  *
  * @warning This bit can only be written when the USART is disabled (UE = 0).
+ *
  * @note    The reception errors are: parity error, framing error or noise error.
  */
 constexpr uint32_t USART_CR3_DDRE = 1 << 13;
@@ -939,6 +980,7 @@ constexpr uint32_t USART_CR3_DDRE = 1 << 13;
  *      enabled, the RXNE flag is to be used.
  *
  * @warning This bit can only be written when the USART is disabled (UE = 0).
+ *
  * @note    This control bit enables checking the communication flow w/o reading the data
  */
 constexpr uint32_t USART_CR3_OVRDIS = 1 << 12;
@@ -978,6 +1020,7 @@ constexpr uint32_t USART_CR3_CTSIE = 1 << 10;
  *       CTS is deasserted.
  *
  * @warning This bit can only be written when the USART is disabled (UE = 0).
+ *
  * @warning If the hardware flow control feature is not supported, this bit is reserved and must be kept at reset value.
  *          Refer to \rm0490{745}.
  */
@@ -993,6 +1036,7 @@ constexpr uint32_t USART_CR3_CTSE = 1 << 9;
  * The RTS output is deasserted (pulled to 0) when data can be received.
  *
  * @warning This bit can only be written when the USART is disabled (UE = 0).
+ *
  * @warning If the hardware flow control feature is not supported, this bit is reserved and must be kept at reset value.
  *          Refer to \rm0490{745}.
  */
@@ -1027,6 +1071,7 @@ constexpr uint32_t USART_CR3_DMAR = 1 << 6;
  * - 1: Smartcard mode enabled
  *
  * @warning This bitfield can only be written when the USART is disabled (UE = 0).
+ *
  * @warning If the USART does not support smartcard mode, this bit is reserved and must be kept at reset value. Refer to
  *          \rm0490{745}.
  */
@@ -1039,6 +1084,7 @@ constexpr uint32_t USART_CR3_SCEN = 1 << 5;
  * - 1: NACK transmission during parity error is enabled
  *
  * @warning This bitfield can only be written when the USART is disabled (UE = 0).
+ *
  * @warning If the USART does not support smartcard mode, this bit is reserved and must be kept at reset value. Refer to
  *          \rm0490{745}.
  */
@@ -1065,6 +1111,7 @@ constexpr uint32_t USART_CR3_HDSEL = 1 << 3;
  * - 1: Low-power mode
  *
  * @warning This bit can only be written when the USART is disabled (UE = 0).
+ *
  * @warning If IrDA mode is not supported, this bit is reserved and must be kept at reset value. Refer to \rm0490{745}.
  */
 constexpr uint32_t USART_CR3_IRLP = 1 << 2;
@@ -1078,6 +1125,7 @@ constexpr uint32_t USART_CR3_IRLP = 1 << 2;
  * - 1: IrDA enabled
  *
  * @warning This bit can only be written when the USART is disabled (UE = 0).
+ *
  * @warning If IrDA mode is not supported, this bit is reserved and must be kept at reset value. Refer to \rm0490{745}.
  */
 constexpr uint32_t USART_CR3_IREN = 1 << 1;
@@ -1120,7 +1168,7 @@ constexpr uint32_t USART_BRR_BRR = GENMASK32(15, 0);
 /** @} */
 
 /** @defgroup usart_gtpr STM32C092RC USART_GTPR register layout
- *  Register layout for USART_GTPR
+ *  Register layout for USART_GTPR.
  *  @see \rm0490{810,811}
  *  @{
  */
@@ -1162,7 +1210,9 @@ constexpr uint32_t USART_GTPR_GT = GENMASK32(15, 8);
  * - 1111 1111: Divides the source clock by 255 (IrDA mode)
  *
  * @warning This bitfield can only be written when the USART is disabled (UE = 0).
+ *
  * @warning Bits [7:5] must be kept cleared if smartcard mode is used.
+ *
  * @note    This bitfield is reserved and forced by hardware to ‘0’ when the smartcard and IrDA modes are not supported.
  *          Refer to \rm0490{811}.
  */
@@ -1171,10 +1221,10 @@ constexpr uint32_t USART_GTPR_PSC = GENMASK32(7, 0);
 /** @} */
 
 /** @defgroup usart_rtor STM32C092RC USART receiver timeout register (USART_RTOR) settings
- *  Register layout for USART_RTOR
+ *  Register layout for USART_RTOR.
  *  @see \rm0490{811,812}
  *  @note RTOR can be written on-the-fly. If the new value is lower than or equal to the counter, the RTOF flag is set.
- *  @warning This register is reserved and forced by hardware to "0x00000000" when the Receiver timeout feature is not
+ *  @warning This register is reserved and forced by hardware to `0x00000000` when the Receiver timeout feature is not
  *           supported. Refer to \rm0490{745}.
  *  @{
  */
@@ -1234,8 +1284,8 @@ constexpr uint32_t USART_RTOR_RTO = GENMASK32(23, 0);
  * When FIFO is enabled, TXFRQ bit is set to flush the whole FIFO. This sets the TXFE flag (Transmit FIFO empty, bit 23
  * in the USART_ISR register). Flushing the Transmit FIFO is supported in both UART and smartcard modes.
  *
- * @note In FIFO mode, the TXFNF flag is reset during the flush request until TxFIFO is empty in order to ensure that no
- *       data are written in the data register
+ * @note    In FIFO mode, the TXFNF flag is reset during the flush request until TxFIFO is empty in order to ensure that
+ *          no data are written in the data register.
  *
  * @warning If the USART does not support smartcard mode, this bit is reserved and must be kept at reset value.
  */
@@ -1513,7 +1563,7 @@ constexpr uint32_t USART_ISR_EOBF = 1 << 12;
  * This bit is set by hardware when the timeout value, programmed in the RTOR register has lapsed, without any
  * communication. It is cleared by software, writing 1 to the RTOCF bit in the USART_ICR register.
  *
- * An interrupt is generated if RTOIE = 1 in the USART_CR2 register.
+ * An interrupt is generated if RTOIE = 1 in the @ref usart_cr2.
  *
  * In smartcard mode, the timeout corresponds to the CWT or BWT timings.
  *
@@ -1848,29 +1898,84 @@ constexpr uint32_t USART_ICR_PECF = 1 << 0;
 
 /** @} */
 
-// ----------------------------------------------------------------------------------------
-// USART receive data register (USART_RDR) register layout
-// ----------------------------------------------------------------------------------------
+/**
+ * @brief USART receive data register (USART_RDR) Receive data value
+ *
+ * Contains the received data character.
+ *
+ * The RDR register provides the parallel interface between the input shift register and the internal bus (see
+ * \rm0490{747})
+ *
+ * When receiving with the parity enabled, the value read in the MSB bit is the received parity bit.
+ */
 constexpr uint32_t USART_RDR_RDR = GENMASK32(8, 0);
 
-// ----------------------------------------------------------------------------------------
-// USART transmit data register (USART_TDR) register layout
-// ----------------------------------------------------------------------------------------
+/**
+ * @brief USART transmit data register (USART_TDR) Transmit data value
+ *
+ * Contains the data character to be transmitted.
+ *
+ * The USART_TDR register provides the parallel interface between the internal bus and the output shift register (see
+ * \rm0490{747}).
+ *
+ * When transmitting with the parity enabled (PCE bit set to 1 in the USART_CR1 register), the value written in the MSB
+ * (bit 7 or bit 8 depending on the data length) has no effect because it is replaced by the parity.
+ *
+ * @warning This register must be written only when TXE/TXFNF = 1.
+ */
 constexpr uint32_t USART_TDR_TDR = GENMASK32(8, 0);
 
-// ----------------------------------------------------------------------------------------
-// USART prescaler register (USART_PRESC) register layout
-// ----------------------------------------------------------------------------------------
-constexpr uint32_t USART_PRESC_PRESCALER     = GENMASK32(3, 0);
-constexpr uint32_t USART_PRESC_PRESCALER_1   = 0b0000;
-constexpr uint32_t USART_PRESC_PRESCALER_2   = 0b0001;
-constexpr uint32_t USART_PRESC_PRESCALER_4   = 0b0010;
-constexpr uint32_t USART_PRESC_PRESCALER_6   = 0b0011;
-constexpr uint32_t USART_PRESC_PRESCALER_8   = 0b0100;
-constexpr uint32_t USART_PRESC_PRESCALER_10  = 0b0101;
-constexpr uint32_t USART_PRESC_PRESCALER_12  = 0b0110;
-constexpr uint32_t USART_PRESC_PRESCALER_16  = 0b0111;
-constexpr uint32_t USART_PRESC_PRESCALER_32  = 0b1000;
-constexpr uint32_t USART_PRESC_PRESCALER_64  = 0b1001;
+/** @defgroup usart_icr STM32C092RC USART prescaler register (USART_PRESC) register layout
+ *  Register layout for `USART_PRESC`.
+ *  @see \rm0490{827}
+ *  @{
+ */
+
+/**
+ * @brief Clock prescaler
+ *
+ * @note When PRESCALER is programmed with a value different of the allowed ones, programmed prescaler value is 1011
+ *       i.e. input clock divided by 256.
+ *
+ * @warning If the prescaler is not supported, this bitfield is reserved and must be kept at reset value. Refer to
+ *          \rm0490{745}.
+ */
+constexpr uint32_t USART_PRESC_PRESCALER = GENMASK32(3, 0);
+
+/** @brief Input clock not divided */
+constexpr uint32_t USART_PRESC_PRESCALER_1 = 0b0000;
+
+/** @brief Input clock divided by 2 */
+constexpr uint32_t USART_PRESC_PRESCALER_2 = 0b0001;
+
+/** @brief Input clock divided by 4 */
+constexpr uint32_t USART_PRESC_PRESCALER_4 = 0b0010;
+
+/** @brief Input clock divided by 6 */
+constexpr uint32_t USART_PRESC_PRESCALER_6 = 0b0011;
+
+/** @brief Input clock divided by 8 */
+constexpr uint32_t USART_PRESC_PRESCALER_8 = 0b0100;
+
+/** @brief Input clock divided by 10 */
+constexpr uint32_t USART_PRESC_PRESCALER_10 = 0b0101;
+
+/** @brief Input clock divided by 12 */
+constexpr uint32_t USART_PRESC_PRESCALER_12 = 0b0110;
+
+/** @brief Input clock divided by 16 */
+constexpr uint32_t USART_PRESC_PRESCALER_16 = 0b0111;
+
+/** @brief Input clock divided by 32 */
+constexpr uint32_t USART_PRESC_PRESCALER_32 = 0b1000;
+
+/** @brief Input clock divided by 64 */
+constexpr uint32_t USART_PRESC_PRESCALER_64 = 0b1001;
+
+/** @brief Input clock divided by 128 */
 constexpr uint32_t USART_PRESC_PRESCALER_128 = 0b1010;
+
+/** @brief Input clock divided by 256 */
 constexpr uint32_t USART_PRESC_PRESCALER_256 = 0b1011;
+
+/** @} */
