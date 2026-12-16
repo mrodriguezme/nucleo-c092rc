@@ -1199,15 +1199,15 @@ constexpr uint32_t USART_GTPR_GT = GENMASK32(15, 8);
  *     value given in the register (5 significant bits) is multiplied by 2 to give the division factor of the source
  *     clock frequency:
  *
- * - 00000: Reserved - do not program this value
- * - 00001: Divides the source clock by 1 (IrDA mode) / by 2 (smartcard mode)
- * - 00010: Divides the source clock by 2 (IrDA mode) / by 4 (smartcard mode)
- * - 00011: Divides the source clock by 3 (IrDA mode) / by 6 (smartcard mode)
- * - ...
- * - 11111: Divides the source clock by 31 (IrDA mode) / by 62 (smartcard mode)
- * - 0010 0000: Divides the source clock by 32 (IrDA mode)
- * - ...
- * - 1111 1111: Divides the source clock by 255 (IrDA mode)
+ *       - 00000: Reserved - do not program this value
+ *       - 00001: Divides the source clock by 1 (IrDA mode) / by 2 (smartcard mode)
+ *       - 00010: Divides the source clock by 2 (IrDA mode) / by 4 (smartcard mode)
+ *       - 00011: Divides the source clock by 3 (IrDA mode) / by 6 (smartcard mode)
+ *       - ...
+ *       - 11111: Divides the source clock by 31 (IrDA mode) / by 62 (smartcard mode)
+ *       - 0010 0000: Divides the source clock by 32 (IrDA mode)
+ *       - ...
+ *       - 1111 1111: Divides the source clock by 255 (IrDA mode)
  *
  * @warning This bitfield can only be written when the USART is disabled (UE = 0).
  *

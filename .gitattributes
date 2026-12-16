@@ -22,6 +22,7 @@
 *.yml  text
 *.c    text diff=cpp
 *.h    text diff=cpp
+*.gif  binary
 
 .gitattributes export-ignore
 .gitignore     export-ignore
