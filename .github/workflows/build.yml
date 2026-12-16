@@ -53,7 +53,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Generate docs
-        run: cd docs && doxygen
+        run: cmake --preset docs && cd build_docs && ninja
 
       - uses: actions/upload-artifact@v4
         with:

@@ -49,6 +49,18 @@
                     "value": "Release"
                 }
             }
+        },
+        {
+            "name": "docs",
+            "inherits": "debug",
+            "displayName": "Build documentation",
+            "description": "Build documentation",
+            "cacheVariables": {
+                "BUILD_DOCS": {
+                    "type": "BOOL",
+                    "value": "ON"
+                }
+            }
         }
     ]
 }

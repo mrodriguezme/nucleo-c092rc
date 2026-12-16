@@ -19,6 +19,7 @@
 build_ceedling/**
 build_debug/**
 build_release/**
+build_docs/**
 docs/output/**
 
 compile_commands.json

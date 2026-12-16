@@ -743,7 +743,7 @@ constexpr uint32_t USART_CR2_ADDM7 = 1 << 4;
  * - 1: SPI slave is always selected and NSS input pin is ignored.
  *
  * @warning When SPI slave mode is not supported, this bit is reserved and must be kept at reset value. Refer to
- *          \rm0940{745}.
+ *          \rm0490{745}.
  */
 constexpr uint32_t USART_CR2_DIS_NSS = 1 << 3;
 
@@ -1925,7 +1925,7 @@ constexpr uint32_t USART_RDR_RDR = GENMASK32(8, 0);
  */
 constexpr uint32_t USART_TDR_TDR = GENMASK32(8, 0);
 
-/** @defgroup usart_icr STM32C092RC USART prescaler register (USART_PRESC) register layout
+/** @defgroup usart_presc STM32C092RC USART prescaler register (USART_PRESC) register layout
  *  Register layout for `USART_PRESC`.
  *  @see \rm0490{827}
  *  @{

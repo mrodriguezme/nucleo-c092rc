@@ -24,4 +24,22 @@ project(
 	LANGUAGES C
 )
 
-add_subdirectory(src)
+option(BUILD_DOCS "Build documentation with Doxygen" OFF)
+
+if (BUILD_DOCS)
+    include(cmake/docs.cmake)
+    set(SRC_EXCLUDE EXCLUDE_FROM_ALL)
+endif()
+
+add_subdirectory(src ${SRC_EXCLUDE})
+
+if (BUILD_DOCS)
+	add_custom_target(
+		docs_no_firmware
+		COMMAND ${CMAKE_COMMAND} -E echo "Refusing to build firmware on the \"docs\" target; select the \"debug\" or \"release\" configure preset."
+		COMMAND ${CMAKE_COMMAND} -E false
+		VERBATIM
+	)
+
+	add_dependencies(nucleo-c092rc docs_no_firmware)
+endif()
